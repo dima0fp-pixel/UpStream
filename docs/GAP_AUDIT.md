@@ -1,4 +1,4 @@
---On the Lean community's *1000+ Theorems* list (`Q33481`), Arrow's Impossibility Theorem still links to an external Lean 3 development (`asouther4/lean-social-choice`) rather than `mathlib4` integrated formalisation.
+--On the Lean community's *1000+ Theorems* list, `Q33481` (Arrow's Impossibility Theorem) still links to an external Lean 3 development (`asouther4/lean-social-choice`) rather than `mathlib4` integrated formalisation.
 --Looking at the simplest currently avaliable proof of Arrow's impossibility theorem by Chih Cheng Liang *(Liang, 2026)*, one can clearly see why a functional Lean 4 formalisation doesn't guarantee a Mathlib contribution.
 Looking just at the first 30 lines of Liang's proof:
 
