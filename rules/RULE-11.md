@@ -1,7 +1,7 @@
 # RULE-11: Tactics, Elaborators, and Meta Interface Naming Conventions
 
 - **Category:** Naming
-- **Source:** https://leanprover-community.github.io/contribute/naming.html
+- **Source of subrules:** https://leanprover-community.github.io/contribute/naming.html
 - **Code Smell:** Surface syntax tokens for tactics, attributes, commands, or non-notation term elaborators written in `camelCase` or `UpperCamelCase` instead of `lower_snake_case` (`"normNum"`, `"toAdditive"`, `"#deprecatedModule"`, `"fastInstance%"`); a permanent command prefixed with `#` (other than `#adaptation_note`) or a temporary/test command missing `#`; or a meta-code declaration name that violates standard Lean declaration naming conventions
 - **Subrules:**
   - **11.1:** Tactics should use `lower_snake_case`, e.g. `norm_num`.

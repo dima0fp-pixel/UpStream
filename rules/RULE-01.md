@@ -1,7 +1,7 @@
 # RULE-01: Casing Conventions by Return Type
 
 - **Category:** Naming
-- **Source:** https://leanprover-community.github.io/contribute/naming.html
+- **Source of subrules:** https://leanprover-community.github.io/contribute/naming.html
 - **Code Smell:** A `structure`, `class`, `inductive` type, or `Prop`-valued predicate named in `snake_case` or `lowerCamelCase`; a `theorem` or `lemma` named in `UpperCamelCase`; or acronyms like `IIA` / `LE` broken into mixed case (`iIA`); a data function or data field written in `UpperCamelCase` or `snake_case`; a `type` named in `UpperCamelCase` left capitalized inside a `theorem` named in `snake_case` 
 - **Subrules:**
   - **01.1:** Terms of Props (e.g. proofs, theorem names) use snake_case.

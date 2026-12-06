@@ -1,8 +1,8 @@
 # RULE-02: Order and Lattice Symbol Naming Conventions
 
 - **Category:** Naming
-- **Source:** https://leanprover-community.github.io/contribute/naming.html
-- **Code Smell:** Using `≥` or `>` in theorem statements instead of `≤` or `<`; naming swapped occurrences of `≤`/`<` with `le`/`lt` instead of `ge`/`gt`; failing to use `ge`/`gt` to match the argument order of `=`/`≠`, to describe a swapped `≤`/`<` relation, or when the second argument is more variable; or naming lattice operations with non-standard words (`join`, `meet`, `supr`, `infi`) instead of Mathlib's lattice names (`sup`, `inf`, `iSup`, `iInf`, `bot`, `top`)
+- **Source of subrules:** https://leanprover-community.github.io/contribute/naming.html
+- **Code Smell:** `≥` or `>`used in theorem statements instead of `≤` or `<`; swapped occurrences of `≤`/`<` named with `le`/`lt` instead of `ge`/`gt`; `ge`/`gt`not used to match the argument order of `=`/`≠`, or to describe a swapped `≤`/`<` relation, or when the second argument is more variable; or lattice operations named with non-standard words (`join`, `meet`, `supr`, `infi`) instead of Mathlib's lattice names (`sup`, `inf`, `iSup`, `iInf`, `bot`, `top`)
 - **Subrules:**
   - **02.1:** Lattices — `<`: `lt / gt`; `≤` (`\le`): `le / ge`; `⊔` (`\sup`): `sup` (a binary operator); `⊓` (`\inf`): `inf` (a binary operator); `⨆` (`\supr`): `iSup / biSup / ciSup` (c for "conditionally complete"); `⨅` (`\infi`): `iInf / biInf / ciInf` (c for "conditionally complete"); `⊥` (`\bot`): `bot`; `⊤` (`\top`): `top`.
   - **02.2:** The symbols ≤ and < have a special naming convention. In mathlib, we almost always use ≤ and < instead of ≥ and >, so we can use both le/lt and ge/gt for naming ≤ and < (except for cases in 02.3–02.6, where we use ge/gt). 
