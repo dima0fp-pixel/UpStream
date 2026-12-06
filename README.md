@@ -25,7 +25,7 @@ Ultimaely, ArrowUp splits responsibilities across three functional bodies:
 ```text
 arrowUP/
 ├── modelRules/         # Our custom database of .md files containing official Mathlib rules and common external formalization GAPs with Mathlib for the model to refer to.
-  ├── 29 concrete RULEcards
+  ├── 29 RULEcards
   └── 7 GAPs 
 ├── Output_ArrowsReformalization # the directory which stores our models central test output- a reformalization of Arrows Impossibility theorem. (see its own README for structure)
 ├── projectDocs/          # The documentation for the project.
