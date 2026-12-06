@@ -24,7 +24,13 @@ Ultimaely, ArrowUp splits responsibilities across three functional bodies:
 ## Repository Layout
 ```text
 arrowUP/
-├── docs/          # Includes a sample audit of an external formalisation of Arrow's impossibility theorem, a demonstration to what obstacles might be faced in upstreaming proofs to Mathlib. 
-├── rules/         # Includes the Mathlib rule cards which the model refers back to.
+├── modelRules/         # Our custom database of .md files containing official Mathlib rules and common external formalization GAPs with Mathlib for the model to refer to.
+  ├── 29 concrete RULEcards
+  └── 7 GAPs 
+├── Output_ArrowsReformalization # the directory which stores our models central test output- a reformalization of Arrows Impossibility theorem.
+├── projectDocs/          # The documentation for the project.
+  ├── GAP_AUDIT # A concrete demonstration of why external Lean formalizations are often
+not Mathlib compliant. Uses an external formalization of Arrow's Impossibility theorem as an example.
+  └── ARROWUP_STRUCTURE # shows a thorough diagram of the entire technical structure of the proposed project
 ├── .gitignore     # Excludes .lake/, __pycache__/, and .env secrets
 └── README.md
