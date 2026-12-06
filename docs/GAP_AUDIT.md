@@ -34,11 +34,11 @@ Mathlib requires strictly universe-polymorphic `{α : Type*}` variables.
 Additionally, publication `-- ANCHOR:` / `-- ANCHOR_END:` markers appear in the code, and must be deleted as they do not comply with Mathlib format etiquette.
 
 ### GAP 2 : Reinvented Total Preorder 
---Mathlib rejects this because it already provides similar ordering axioms in 'Mathlib.Order.Basic'. A Mathlib contribution must plug in to Mathlib's lemma ecosystem to avoid integration issues.
+Mathlib rejects this because it already provides similar ordering axioms in 'Mathlib.Order.Basic'. A Mathlib contribution must plug in to Mathlib's lemma ecosystem to avoid integration issues.
 --*Required refactor* One must replace `Preorder' α` with Mathlib's built-in `Preorder α` + `IsTotal α (· ≤ ·)` 
 
 ### GAP 3 : Reinvented Strict order
---Just like Total preorder, Mathlib already has a nuilt in strict `lt` and the code must be reformed to use it.
+Just like Total preorder, Mathlib already has a nuilt in strict `lt` and the code must be reformed to use it.
 --*Required refactor* One must use the standard `≤` and `<` from `Preorder`itself in setting up `Preorder α` + `IsTotal α (· ≤ ·)`
 
 Some issue here might seem more trivial than others, but the point is that they are not obvious for someone who does not know Mathlib's many rules by heart. Technological assistance proves of great help in finding and resolving these issues. Here must come in arrowUP.
