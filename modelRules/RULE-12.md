@@ -1,0 +1,22 @@
+# RULE-12: File Header and Module Docstring Conventions
+
+- **Category:** Documentation
+- **Source of subrules:** https://leanprover-community.github.io/contribute/doc.html
+- **Code Smell:** Missing or misordered file-top elements (copyright header, `module` token, grouped/sorted imports, and `/-! ... -/` module docstring); placing `/-!` or `-/` on the same line as text instead of on their own lines; using Setext-style underline headers (`===`/`---`) instead of ATX-style headers (`#`/`##`); omitted mandatory first-level `#` title or summary; ordering second-level `##` sections incorrectly (`Main definitions`, `Main statements`, `Notation`, `Implementation notes`, `References`, `Tags`); inclusion of an empty `Notation` section when no notation is introduced; or failure to cite references via Mathlib's BibTeX citations file
+- **Subrules:**
+  - **12.1:** Each mathlib file should start with (in order):
+    - a header comment with copyright information (following RULE-18 guidelines)
+    - the `module` token
+    - the list of imports (grouped and sorted)
+    - a module docstring containing general documentation, written using Markdown and LaTeX
+  - **12.2:** Headers use ATX-style headers (with hash signs `#`, no underlying dashes). The open and close delimiters `/-!` and `-/` should appear on their own lines.
+  - **12.3:** The mandatory title of the file is a first-level header (`#`), followed by a summary of the content of the file.
+  - **12.4:** The other sections, with second-level headers (`##`), appear in this order:
+    - `Main definitions` (optional, can be covered in the summary)
+    - `Main statements` (optional, can be covered in the summary)
+    - `Notation` (omitted only if no notation is introduced in this file)
+    - `Implementation notes` (description of important design decisions or interface features, including use of type classes and `simp` canonical form for new definitions)
+    - `References` (references to textbooks, papers, or Wikipedia pages)
+    - `Tags` (a list of keywords useful for text search in mathlib)
+  - **12.5:** References should refer to BibTeX entries in the mathlib citations file.
+  - **12.6:** All docstrings, declarations, titles and comments should be written in the English language.
