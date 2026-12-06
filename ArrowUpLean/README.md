@@ -1,13 +1,19 @@
-# ArrowUpLean
+# ArrowUp — Reformalization
 
-## GitHub configuration
+This directory contains the beginnings of the main test output of our project- a Mathlib compliant reformalization of **Arrow's Impossibility Theorem**, written with the help of our model.
 
-To set up your new GitHub repository, follow these steps:
+## Goals
 
-* Under your repository name, click **Settings**.
-* In the **Actions** section of the sidebar, click "General".
-* Check the box **Allow GitHub Actions to create and approve pull requests**.
-* Click the **Pages** section of the settings sidebar.
-* In the **Source** dropdown menu, select "GitHub Actions".
+- **Mathlib4 Compliance:** Align all definitions, lemmas, docstrings, and proof structures with official Mathlib4 contribution guidelines.
+- **Modular Architecture:** Separate core social choice definitions (preferences, profiles, social welfare functions, IIA, unanimity, dictatorship) from the main impossibility proof so components are reusable across Mathlib.
+- **Clean API & Performance:** Maintain semireducible defaults, idiomatic tactic/term-mode proofs, and zero linter warnings.
 
-After following the steps above, you can remove this section from the README file.
+## Directory Structure
+
+```text
+.
+├── README.md
+├── Defs.lean          # Core definitions (voters, alternatives, profiles, SWFs, axioms)
+├── Basic.lean         # Basic API lemmas and helper results
+└── ArrowMathlib.lean         # Main proof of Arrow's Impossibility Theorem
+
