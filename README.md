@@ -27,7 +27,7 @@ arrowUP/
 ├── modelRules/         # Our custom database of .md files containing official Mathlib rules and common external formalization GAPs with Mathlib for the model to refer to.
   ├── 29 concrete RULEcards
   └── 7 GAPs 
-├── Output_ArrowsReformalization # the directory which stores our models central test output- a reformalization of Arrows Impossibility theorem.
+├── Output_ArrowsReformalization # the directory which stores our models central test output- a reformalization of Arrows Impossibility theorem. (see its own README for structure)
 ├── projectDocs/          # The documentation for the project.
   ├── GAP_AUDIT # A concrete demonstration of why external Lean formalizations are often
 not Mathlib compliant. Uses an external formalization of Arrow's Impossibility theorem as an example.
