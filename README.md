@@ -14,7 +14,7 @@ We decided that the problem isn't in the inherent use of AI, but rather that:
 To solve the wider issue, we have decided to fine-tune a mentor model specifically on Mathlib's declared submission rules, and create a tool in which this model is not allowed to generate formalisation code, but rather guides a user in doing so- both in the wider logcial structure and the particular formatting of the proof. 
 
 ## The full system architecture bible (includes formalization-building timeline)
-![ArrowUp structure] (https://link.excalidraw.com/l/8xOeyiQYedj/2bwCMv6L0Za)
+![ArrowUp structure] ([https://link.excalidraw.com/l/8xOeyiQYedj/2bwCMv6L0Za](https://link.excalidraw.com/readonly/0GMSYxBgTXGaoBNSszEZ?darkMode=true))
 
 Ultimaely, ArrowUp splits responsibilities across three functional bodies:
 - **The Core (Deterministic Layer):** Python orchestrator + Lean 4 Kernel (`#lint`) Handles preprocessing, RAG retrieval over Mathlib4 rules, spec-locking, and compilation gates and data storage/management.
