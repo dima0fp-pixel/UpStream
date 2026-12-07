@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Name — Mathlib mentor</title>
+<title>UpStream — Mathlib mentor</title>
 <style>
   :root {
     --bg: #eef1f6;
@@ -30,7 +30,7 @@
     --radius: 8px;
     --sans: "Inter", ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    --sidew: 252px;
+    --sidew: 216px;
     --leanw: 0px;
   }
   @media (prefers-color-scheme: dark) {
@@ -50,11 +50,11 @@
   body { background: var(--bg); color: var(--ink); font: 14.5px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
   button { font: inherit; color: inherit; cursor: pointer; }
   .app { display: grid; grid-template-columns: var(--sidew) minmax(0, 1fr) var(--leanw); height: 100vh; overflow: hidden; }
-  .app.side-collapsed { --sidew: 0px; }
-  .app.lean-open { --leanw: minmax(440px, 1.15fr); }
+  .app.side-collapsed { --sidew: 0px !important; }
+  .app.lean-open { --leanw: var(--leanw-open, minmax(420px, 1.1fr)); }
 
   /* Sidebar */
-  .sidebar { background: var(--side); color: var(--side-ink); display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+  .sidebar { background: var(--side); color: var(--side-ink); display: flex; flex-direction: column; min-width: 0; overflow: hidden; position: relative; }
   .brand { display: flex; align-items: center; gap: 10px; padding: 18px 16px 14px; border-bottom: 1px solid var(--side-line); }
   .logo { width: 30px; height: 30px; border-radius: 6px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; display: grid; place-items: center; font: 700 17px var(--mono); flex: none; }
   .brand-name { font: 650 15px var(--sans); letter-spacing: -.01em; white-space: nowrap; }
@@ -76,10 +76,10 @@
   .status-dot.live { background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.2); }
 
   /* Chat column */
-  .main { display: flex; flex-direction: column; min-width: 0; height: 100vh;
-    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: 24px 24px; }
-  .topbar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(6px); min-height: 53px; }
+  .main { display: flex; flex-direction: column; min-width: 0; height: 100vh; }
+  .thread { container-type: inline-size; }
+  @container (max-width: 600px) { .starters { grid-template-columns: 1fr; } .empty h1 { font-size: 26px; } }
+  .topbar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--bg); min-height: 53px; }
   .icon-btn { width: 32px; height: 32px; border-radius: 6px; border: 0; background: none; display: grid; place-items: center; color: var(--muted); flex: none; }
   .icon-btn:hover { background: var(--panel); color: var(--ink); }
   .chat-title { flex: 1; font: 500 13px var(--mono); color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -87,7 +87,7 @@
   .pill-btn:hover, .pill-btn.on { border-color: var(--accent); color: var(--accent); }
 
   .thread { flex: 1; overflow-y: auto; scroll-behavior: smooth; }
-  .thread-inner { max-width: 800px; margin: 0 auto; padding: 22px 24px 40px; }
+  .thread-inner { max-width: 760px; margin: 0 auto; padding: 24px 28px 40px; }
 
   .empty { max-width: 720px; margin: 8vh auto 0; padding: 0 24px; }
   .empty .logo { width: 44px; height: 44px; font-size: 24px; border-radius: 8px; margin: 0 0 18px; }
@@ -101,16 +101,16 @@
   .starter .tag { display: inline-block; font: 600 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
   .starter:hover { border-color: var(--accent); transform: translateY(-1px); }
 
-  .msg { margin: 18px 0; }
+  .msg { margin: 22px 0; }
   .msg.user { display: flex; justify-content: flex-end; }
   .msg.user .bubble { background: var(--user); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); padding: 10px 14px; border-radius: 8px 8px 2px 8px; max-width: 82%; white-space: pre-wrap; word-wrap: break-word; }
   .msg.user .bubble.md .codeblock { margin: 6px 0; }
   .msg.user .bubble.md p:last-child { margin-bottom: 0; }
   .msg.user .files { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; margin-bottom: 6px; }
-  .msg.assistant { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
-  .msg.assistant > .who { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--panel-2); font: 600 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .msg.assistant { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .msg.assistant > .who { display: flex; align-items: center; gap: 8px; padding: 12px 18px 0; font: 600 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
   .msg.assistant > .who .logo { width: 18px; height: 18px; font-size: 11px; border-radius: 4px; }
-  .msg.assistant > .body { padding: 14px 18px 10px; }
+  .msg.assistant > .body { padding: 8px 18px 10px; }
   .md { min-width: 0; font-size: 15px; }
   .md > :first-child { margin-top: 0; }
   .md p { margin: 0 0 12px; }
@@ -141,7 +141,7 @@
   .chip.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 35%, transparent); }
   .chip.good { color: var(--good); border-color: color-mix(in srgb, var(--good) 35%, transparent); }
   .chip button { border: 0; background: none; padding: 0; color: var(--faint); }
-  .msg-actions { display: flex; gap: 2px; margin-top: 6px; opacity: .55; transition: opacity .15s; }
+  .msg-actions { display: flex; gap: 2px; margin-top: 6px; opacity: 0; transition: opacity .15s; }
   .msg.assistant:hover .msg-actions { opacity: 1; }
   .msg-actions button { border: 0; background: none; font: 600 11px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding: 3px 8px; border-radius: 4px; }
   .msg-actions button:hover { background: var(--accent-soft); color: var(--accent); }
@@ -160,8 +160,8 @@
   .sev.info, .sev.hint { background: var(--accent-soft); color: var(--accent); }
   .card-ok { padding: 10px 12px; font-size: 13px; color: var(--muted); }
 
-  .composer-wrap { padding: 0 24px 14px; }
-  .composer { max-width: 800px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 10px 10px 8px 14px; }
+  .composer-wrap { padding: 0 28px 18px; }
+  .composer { max-width: 760px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 10px 10px 8px 14px; }
   .composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), var(--shadow); }
   .composer .files { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
   .composer textarea { width: 100%; border: 0; outline: 0; resize: none; background: none; color: var(--ink); font: 15px/1.5 var(--sans); max-height: 240px; padding: 4px 0; }
@@ -177,7 +177,7 @@
   .foot-note code { font-family: var(--mono); color: var(--muted); }
 
   /* Lean pane */
-  .lean { display: none; flex-direction: column; min-width: 0; height: 100vh; border-left: 1px solid var(--line); background: var(--panel); }
+  .lean { display: none; flex-direction: column; min-width: 0; height: 100vh; border-left: 1px solid var(--line); background: var(--panel); position: relative; }
   .app.lean-open .lean { display: flex; }
   .lean-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); min-height: 53px; }
   .lean-head .spacer { flex: 1; }
@@ -218,7 +218,7 @@
   .code-wrap textarea { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 10px 14px; border: 0; outline: 0; resize: none; background: transparent; color: transparent; caret-color: #fff; font: inherit; white-space: pre; tab-size: 2; overflow: auto; z-index: 2; }
   .code-wrap textarea::selection { background: rgba(124, 116, 255, .4); color: transparent; }
 
-  .lmsgs { height: 36%; min-height: 140px; border-top: 1px solid var(--line); display: flex; flex-direction: column; background: var(--panel-2); }
+  .lmsgs { height: var(--msgh, 34%); min-height: 70px; border-top: 1px solid var(--line); display: flex; flex-direction: column; background: var(--panel-2); position: relative; }
   .ltabs { display: flex; align-items: center; gap: 2px; padding: 0 8px; border-bottom: 1px solid var(--line); }
   .ltabs button { border: 0; background: none; padding: 8px 10px; font: 600 11.5px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid transparent; }
   .ltabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
@@ -235,6 +235,33 @@
   .loff pre { margin: 6px 0; padding: 8px; background: var(--code-bg); color: var(--code-ink); border-radius: 5px; overflow-x: auto; white-space: pre; }
   .loff button { border: 1px solid var(--line); background: var(--panel-2); border-radius: 5px; padding: 3px 9px; font-size: 12px; margin-right: 6px; }
   .narrow-only { display: none; }
+  .lgroup { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 12px; border: 0; border-bottom: 1px solid var(--line); background: none; font: 600 11px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); text-align: left; }
+  .lgroup:hover { background: var(--panel); color: var(--ink); }
+  .lgroup .chev { transition: transform .15s; }
+  .lgroup.open .chev { transform: rotate(90deg); }
+
+  /* Overflow menu */
+  .menu-wrap { position: relative; }
+  .menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 230px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 4px; display: none; z-index: 40; }
+  .menu.open { display: block; }
+  .menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; background: none; border-radius: 5px; font-size: 13px; text-align: left; color: var(--ink); }
+  .menu button:hover { background: var(--accent-soft); }
+  .menu svg { color: var(--muted); flex: none; }
+
+  /* Resize handles */
+  .rz { position: absolute; z-index: 25; touch-action: none; }
+  .rz-v { top: 0; bottom: 0; width: 8px; cursor: col-resize; }
+  .rz-h { left: 0; right: 0; height: 8px; cursor: row-resize; }
+  .rz::after { content: ""; position: absolute; background: var(--accent); opacity: 0; transition: opacity .12s; }
+  .rz-v::after { top: 0; bottom: 0; left: 3px; width: 2px; }
+  .rz-h::after { left: 0; right: 0; top: 3px; height: 2px; }
+  .rz:hover::after, .rz:focus-visible::after, .rz.dragging::after { opacity: .9; }
+  .rz:focus-visible { outline: none; }
+  .rz-side { right: 0; }
+  .rz-lean { left: -4px; }
+  .rz-msgs { top: -4px; }
+  body.resizing-col, body.resizing-col * { cursor: col-resize !important; user-select: none !important; }
+  body.resizing-row, body.resizing-row * { cursor: row-resize !important; user-select: none !important; }
 
   /* Rule drawer (overlay) */
   .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(360px, 92vw); background: var(--panel-2); border-left: 1px solid var(--line); overflow-y: auto; z-index: 30; transform: translateX(100%); transition: transform .2s ease; box-shadow: var(--shadow); }
@@ -277,9 +304,11 @@
     .app.lean-open { grid-template-columns: var(--sidew) minmax(0, 1fr); }
     .app.lean-open .main { display: none; }
     .narrow-only { display: grid; }
+    .rz-lean { display: none; }
   }
   @media (max-width: 760px) {
-    .app { --sidew: 0px; }
+    .app { --sidew: 0px !important; }
+    .rz-side { display: none; }
     .app.mobile-side .sidebar { position: fixed; inset: 0 auto 0 0; width: 252px; z-index: 20; box-shadow: var(--shadow); }
     .starters { grid-template-columns: 1fr; }
     .switch .lbl { display: none; }
@@ -291,7 +320,7 @@
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="logo">⊢</div>
-      <div class="brand-name"><span class="app-name">Project Name</span><small>Mathlib 4 mentor</small></div>
+      <div class="brand-name"><span class="app-name">UpStream</span><small>Mathlib 4 mentor</small></div>
     </div>
     <button class="new-chat" id="newChat">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
@@ -309,6 +338,7 @@
         <span id="statusText">Demo mode — connect model</span>
       </button>
     </div>
+    <div class="rz rz-v rz-side" id="rzSide" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" tabindex="0" title="Drag to resize · double-click to reset"></div>
   </aside>
 
   <main class="main">
@@ -341,11 +371,11 @@
           </button>
         </div>
       </div>
-      <div class="foot-note"><span class="app-name">Project Name</span> guides; you write the formalization. Always confirm with <code>lake build</code> and <code>#lint</code>.</div>
     </footer>
   </main>
 
   <section class="lean" id="leanPane" aria-label="Lean editor">
+    <div class="rz rz-v rz-lean" id="rzLean" role="separator" aria-orientation="vertical" aria-label="Resize editor" tabindex="0" title="Drag to resize · double-click to reset"></div>
     <div class="lean-head">
       <button class="icon-btn narrow-only" id="backToChat" title="Back to chat">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
@@ -360,15 +390,17 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         Review
       </button>
-      <button class="icon-btn" id="leanOpenFile" title="Open a .lean file">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-      </button>
-      <button class="icon-btn" id="leanDownload" title="Download Main.lean">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>
-      </button>
-      <button class="icon-btn" id="leanPlayground" title="Open this file in the official Lean playground">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
-      </button>
+      <div class="menu-wrap">
+        <button class="icon-btn" id="leanMore" title="More" aria-haspopup="true" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+        </button>
+        <div class="menu" id="leanMenu" role="menu">
+          <button id="leanOpenFile" role="menuitem"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Open a .lean file</button>
+          <button id="leanDownload" role="menuitem"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>Download Main.lean</button>
+          <button id="leanPlayground" role="menuitem"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Open in Lean playground</button>
+          <button id="leanResetLayout" role="menuitem"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>Reset panel sizes</button>
+        </div>
+      </div>
       <input type="file" id="leanFile" accept=".lean,.txt" class="sr">
     </div>
     <div class="ed">
@@ -380,6 +412,7 @@
       </div>
     </div>
     <div class="lmsgs">
+      <div class="rz rz-h rz-msgs" id="rzMsgs" role="separator" aria-orientation="horizontal" aria-label="Resize messages panel" tabindex="0" title="Drag to resize · double-click to reset"></div>
       <div class="ltabs" role="tablist">
         <button id="tabMsgs" class="on">Messages</button>
         <button id="tabGoals">Goals</button>
@@ -432,15 +465,9 @@
         <label for="sKey">API key (optional)</label>
         <input id="sKey" type="password" placeholder="Stored only in this browser">
       </div>
-      <div class="field">
-        <label for="sPrompt">Mentor system prompt</label>
-        <textarea id="sPrompt"></textarea>
-        <div class="hint">Retrieved rule cards, rule checks and Lean's messages are added after this prompt on each turn.</div>
-      </div>
     </div>
     <div class="dlg-foot">
-      <button type="button" class="btn ghost" id="resetPrompt">Reset prompt</button>
-      <button type="button" class="btn" id="cancelSettings">Cancel</button>
+      <button type="button" class="btn ghost" id="cancelSettings">Cancel</button>
       <button type="submit" class="btn primary">Save</button>
     </div>
   </form>
@@ -448,7 +475,7 @@
 
 <script>
 /* ===== Rename the project here (one place). ===== */
-const APP_NAME = "Project Name";
+const APP_NAME = "UpStream";
 const STORE_PREFIX = "mathlib-mentor:";
 document.querySelectorAll(".app-name").forEach(n => n.textContent = APP_NAME);
 document.title = APP_NAME + " — Mathlib mentor";
@@ -615,7 +642,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(STORE_PREFIX + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(STORE_PREFIX + k, JSON.stringify(v)); } catch {} }
 };
-let settings = Object.assign({ url: "", model: "", key: "", temp: 0.2, prompt: DEFAULT_PROMPT, leanUrl: "http://localhost:8765" }, store.get("settings", {}));
+let settings = Object.assign({ url: "", model: "", key: "", temp: 0.2, leanUrl: "http://localhost:8765" }, store.get("settings", {}));
 let chats = store.get("chats", []);
 let currentId = null;
 let pending = [];
@@ -707,6 +734,7 @@ let lastCheck = null;          // { code, messages, sorries, notes, ms, offline,
 let lastHints = [];            // rule checks for the editor
 let checkSeq = 0, checkTimer = null, busyTimer = null, leanReady = false;
 let leanTab = "msgs";
+let hintsOpen = store.get("hintsOpen", false);
 
 const ABBREV = {
   to: "→", r: "→", l: "←", "<->": "↔", iff: "↔", and: "∧", or: "∨", not: "¬", neg: "¬",
@@ -808,11 +836,18 @@ function renderLeanList() {
     row.onclick = () => jumpTo(m.line, m.col);
     list.appendChild(row);
   });
-  lastHints.forEach(h => {
-    const row = el("div", "lm", `<span class="pos">L${h.ln}</span><span class="sev hint">rule</span><span class="txt prose"><button class="rule-ref" data-rule="${h.rule}">${h.rule}</button> ${inline(h.msg)}</span>`);
-    row.onclick = e => { if (!e.target.closest(".rule-ref")) jumpTo(h.ln, 0); };
-    list.appendChild(row);
-  });
+  if (lastHints.length) {
+    const head = el("button", "lgroup" + (hintsOpen ? " open" : ""),
+      `<svg class="chev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 6l6 6-6 6"/></svg>Rule hints (${lastHints.length})`);
+    head.setAttribute("aria-expanded", hintsOpen);
+    head.onclick = () => { hintsOpen = !hintsOpen; store.set("hintsOpen", hintsOpen); renderLeanList(); };
+    list.appendChild(head);
+    if (hintsOpen) lastHints.forEach(h => {
+      const row = el("div", "lm", `<span class="pos">L${h.ln}</span><span class="sev hint">rule</span><span class="txt prose"><button class="rule-ref" data-rule="${h.rule}">${h.rule}</button> ${inline(h.msg)}</span>`);
+      row.onclick = e => { if (!e.target.closest(".rule-ref")) jumpTo(h.ln, 0); };
+      list.appendChild(row);
+    });
+  }
   if (!msgs.length && !lastHints.length && !(lastCheck && lastCheck.offline))
     list.appendChild(el("div", "lempty", lastCheck ? "Lean reports no messages and the rule checks found nothing." : "Checking…"));
 }
@@ -1186,7 +1221,7 @@ function renderAll() { renderHistory(); renderThread(); renderStatus(); }
    Sending + model calls
    ============================================================ */
 function buildSystem(rules, findings, review) {
-  let sys = (settings.prompt || DEFAULT_PROMPT) + (review ? REVIEW_SUFFIX : "");
+  let sys = DEFAULT_PROMPT + (review ? REVIEW_SUFFIX : "");
   sys += ruleContext(rules);
   if (findings && findings.length)
     sys += "\n\nQuick rule checks found:\n" + findings.map(f => `- line ${f.ln} [${f.rule}] ${f.msg}`).join("\n");
@@ -1397,6 +1432,83 @@ $("autoReview").onchange = e => { store.set("autoReview", e.target.checked); las
 $("tabMsgs").onclick = () => { leanTab = "msgs"; renderLeanList(); };
 $("tabGoals").onclick = () => { leanTab = "goals"; renderLeanList(); };
 $("leanPlayground").onclick = openPlayground;
+function closeMenu() { $("leanMenu").classList.remove("open"); $("leanMore").setAttribute("aria-expanded", "false"); }
+$("leanMore").onclick = e => {
+  e.stopPropagation();
+  const open = !$("leanMenu").classList.contains("open");
+  $("leanMenu").classList.toggle("open", open);
+  $("leanMore").setAttribute("aria-expanded", String(open));
+};
+$("leanMenu").addEventListener("click", () => closeMenu());
+document.addEventListener("click", e => { if (!e.target.closest(".menu-wrap")) closeMenu(); });
+
+/* ---------- Resizable panels ---------- */
+const DEFAULT_LAYOUT = { side: 216, lean: null, msgs: null };
+const LAYOUT = Object.assign({}, DEFAULT_LAYOUT, store.get("layout", {}));
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const sideWidth = () => $("app").classList.contains("side-collapsed") ? 0 : LAYOUT.side;
+
+function applyLayout() {
+  const app = $("app"), pane = $("leanPane");
+  app.style.setProperty("--sidew", LAYOUT.side + "px");
+  if (LAYOUT.lean) app.style.setProperty("--leanw-open", clamp(LAYOUT.lean, 360, Math.max(360, innerWidth - sideWidth() - 340)) + "px");
+  else app.style.removeProperty("--leanw-open");
+  if (LAYOUT.msgs) pane.style.setProperty("--msgh", LAYOUT.msgs + "px"); else pane.style.removeProperty("--msgh");
+  requestAnimationFrame(() => { syncScroll(); });
+}
+
+function makeResizer(handle, axis, onDrag, nudge, reset) {
+  handle.addEventListener("pointerdown", e => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+    handle.classList.add("dragging");
+    document.body.classList.add(axis === "x" ? "resizing-col" : "resizing-row");
+    const move = ev => onDrag(axis === "x" ? ev.clientX : ev.clientY);
+    const end = () => {
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", end);
+      handle.removeEventListener("pointercancel", end);
+      handle.classList.remove("dragging");
+      document.body.classList.remove("resizing-col", "resizing-row");
+      store.set("layout", LAYOUT);
+    };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", end);
+    handle.addEventListener("pointercancel", end);
+  });
+  handle.addEventListener("dblclick", () => { reset(); applyLayout(); store.set("layout", LAYOUT); });
+  handle.addEventListener("keydown", e => {
+    const keys = axis === "x" ? { ArrowLeft: -1, ArrowRight: 1 } : { ArrowUp: -1, ArrowDown: 1 };
+    if (!(e.key in keys)) return;
+    e.preventDefault();
+    nudge(keys[e.key] * (e.shiftKey ? 64 : 16));
+    applyLayout(); store.set("layout", LAYOUT);
+  });
+}
+
+makeResizer($("rzSide"), "x",
+  x => {
+    if (x < 110) { $("app").classList.add("side-collapsed"); return; }
+    $("app").classList.remove("side-collapsed");
+    LAYOUT.side = clamp(Math.round(x), 184, 420); applyLayout();
+  },
+  d => { LAYOUT.side = clamp(LAYOUT.side + d, 184, 420); },
+  () => { LAYOUT.side = DEFAULT_LAYOUT.side; });
+
+makeResizer($("rzLean"), "x",
+  x => { LAYOUT.lean = clamp(Math.round(innerWidth - x), 360, innerWidth - sideWidth() - 340); applyLayout(); },
+  d => { LAYOUT.lean = clamp($("leanPane").offsetWidth - d, 360, innerWidth - sideWidth() - 340); },
+  () => { LAYOUT.lean = null; });
+
+makeResizer($("rzMsgs"), "y",
+  y => { const r = $("leanPane").getBoundingClientRect(); LAYOUT.msgs = clamp(Math.round(r.bottom - y), 70, r.height - 150); applyLayout(); },
+  d => { const r = $("leanPane").getBoundingClientRect(); LAYOUT.msgs = clamp(document.querySelector(".lmsgs").offsetHeight - d, 70, r.height - 150); },
+  () => { LAYOUT.msgs = null; });
+
+$("leanResetLayout").onclick = () => { Object.assign(LAYOUT, DEFAULT_LAYOUT); $("app").classList.remove("side-collapsed"); applyLayout(); store.set("layout", LAYOUT); };
+window.addEventListener("resize", () => applyLayout());
+applyLayout();
 $("leanOpenFile").onclick = () => $("leanFile").click();
 $("leanFile").onchange = async e => {
   const f = e.target.files[0]; e.target.value = "";
@@ -1435,18 +1547,17 @@ document.addEventListener("click", e => {
 /* Settings */
 function openSettings() {
   $("sUrl").value = settings.url; $("sModel").value = settings.model; $("sKey").value = settings.key;
-  $("sTemp").value = settings.temp; $("sPrompt").value = settings.prompt; $("sLean").value = settings.leanUrl;
+  $("sTemp").value = settings.temp; $("sLean").value = settings.leanUrl;
   $("testOut").textContent = ""; $("testLeanOut").textContent = "";
   $("settings").showModal();
 }
 $("openSettings").onclick = openSettings;
 $("modelPill").onclick = openSettings;
 $("cancelSettings").onclick = () => $("settings").close();
-$("resetPrompt").onclick = () => { $("sPrompt").value = DEFAULT_PROMPT; };
 $("settingsForm").onsubmit = () => {
   const leanChanged = $("sLean").value.trim() !== settings.leanUrl;
   settings = { url: $("sUrl").value.trim(), model: $("sModel").value.trim(), key: $("sKey").value.trim(),
-               temp: parseFloat($("sTemp").value) || 0.2, prompt: $("sPrompt").value.trim() || DEFAULT_PROMPT,
+               temp: parseFloat($("sTemp").value) || 0.2,
                leanUrl: $("sLean").value.trim() };
   store.set("settings", settings); renderStatus();
   if (leanChanged) { rulesFromServer = false; runCheck(); }
