@@ -1,4 +1,3 @@
-Markdown
 # RULE-20: Instances and Numeric Projections
 
 - **Category:** Style
