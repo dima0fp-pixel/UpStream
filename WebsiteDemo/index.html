@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Name — Mathlib mentor</title>
+<style>
+  :root {
+    --bg: #eef1f6;
+    --grid: rgba(40, 60, 110, .055);
+    --panel: #ffffff;
+    --panel-2: #f6f8fb;
+    --ink: #111827;
+    --muted: #5b6577;
+    --faint: #8f98a8;
+    --line: #d7dde8;
+    --accent: #4f46e5;
+    --accent-2: #6d63ff;
+    --accent-ink: #ffffff;
+    --accent-soft: #e6e4ff;
+    --hl: #b45309;
+    --hl-soft: #fdf0d8;
+    --user: #e3e6fb;
+    --warn: #b45309; --warn-soft: #fdf0d8;
+    --bad: #c2312b; --bad-soft: #fde3e1;
+    --good: #15803d;
+    --code-bg: #0f1424; --code-ink: #dbe2f0; --code-line: #1f2740; --code-muted: #5f6b8a;
+    --side: #0e1424; --side-2: #161e33; --side-ink: #dfe5f1; --side-muted: #8390a8; --side-line: #1f2840;
+    --shadow: 0 1px 0 rgba(17,24,39,.04), 0 8px 28px -12px rgba(30,41,80,.25);
+    --radius: 8px;
+    --sans: "Inter", ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sidew: 252px;
+    --leanw: 0px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0a0f1c; --grid: rgba(120, 140, 200, .05); --panel: #111829; --panel-2: #0d1322;
+      --ink: #e6eaf3; --muted: #9aa5ba; --faint: #6c778d; --line: #222c44;
+      --accent: #7c74ff; --accent-2: #958fff; --accent-ink: #0b0d1f; --accent-soft: #23234a;
+      --hl: #f5b14c; --hl-soft: #33270f; --user: #1c2142;
+      --warn: #f5b14c; --warn-soft: #33270f; --bad: #ff8a80; --bad-soft: #3a1b1b; --good: #4ade80;
+      --code-bg: #070b15; --code-line: #1a2236;
+      --side: #070b15; --side-2: #10172a; --side-line: #161e33;
+      --shadow: 0 1px 0 rgba(0,0,0,.3), 0 10px 30px -12px rgba(0,0,0,.6);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 14.5px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .app { display: grid; grid-template-columns: var(--sidew) minmax(0, 1fr) var(--leanw); height: 100vh; overflow: hidden; }
+  .app.side-collapsed { --sidew: 0px; }
+  .app.lean-open { --leanw: minmax(440px, 1.15fr); }
+
+  /* Sidebar */
+  .sidebar { background: var(--side); color: var(--side-ink); display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 18px 16px 14px; border-bottom: 1px solid var(--side-line); }
+  .logo { width: 30px; height: 30px; border-radius: 6px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; display: grid; place-items: center; font: 700 17px var(--mono); flex: none; }
+  .brand-name { font: 650 15px var(--sans); letter-spacing: -.01em; white-space: nowrap; }
+  .brand-name small { display: block; font: 500 10.5px var(--mono); color: var(--side-muted); letter-spacing: .06em; text-transform: uppercase; margin-top: 1px; }
+  .new-chat { margin: 14px 12px 8px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 12px; border-radius: 6px; border: 1px solid var(--side-line); background: var(--side-2); color: var(--side-ink); font-weight: 550; font-size: 13.5px; }
+  .new-chat:hover { border-color: var(--accent); }
+  .side-label { font: 600 10.5px var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--side-muted); padding: 12px 18px 6px; }
+  .history { flex: 1; overflow-y: auto; padding: 0 8px; }
+  .hist-item { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; padding: 7px 10px; border: 0; border-left: 2px solid transparent; background: none; border-radius: 0 6px 6px 0; color: var(--side-muted); font-size: 13.5px; }
+  .hist-item span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .hist-item:hover { background: var(--side-2); color: var(--side-ink); }
+  .hist-item.active { background: var(--side-2); color: var(--side-ink); border-left-color: var(--accent-2); }
+  .hist-item .del { opacity: 0; border: 0; background: none; color: var(--side-muted); padding: 0 4px; font-size: 16px; line-height: 1; }
+  .hist-item:hover .del { opacity: 1; }
+  .side-foot { border-top: 1px solid var(--side-line); padding: 10px; display: grid; gap: 2px; }
+  .side-btn { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 0; background: none; border-radius: 6px; font-size: 13px; text-align: left; color: var(--side-ink); }
+  .side-btn:hover { background: var(--side-2); }
+  .status-dot { width: 8px; height: 8px; border-radius: 2px; background: var(--hl); flex: none; box-shadow: 0 0 0 3px rgba(245,177,76,.18); }
+  .status-dot.live { background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.2); }
+
+  /* Chat column */
+  .main { display: flex; flex-direction: column; min-width: 0; height: 100vh;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px; }
+  .topbar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(6px); min-height: 53px; }
+  .icon-btn { width: 32px; height: 32px; border-radius: 6px; border: 0; background: none; display: grid; place-items: center; color: var(--muted); flex: none; }
+  .icon-btn:hover { background: var(--panel); color: var(--ink); }
+  .chat-title { flex: 1; font: 500 13px var(--mono); color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .pill-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--panel); padding: 5px 10px; border-radius: 6px; font: 600 12px var(--mono); color: var(--muted); }
+  .pill-btn:hover, .pill-btn.on { border-color: var(--accent); color: var(--accent); }
+
+  .thread { flex: 1; overflow-y: auto; scroll-behavior: smooth; }
+  .thread-inner { max-width: 800px; margin: 0 auto; padding: 22px 24px 40px; }
+
+  .empty { max-width: 720px; margin: 8vh auto 0; padding: 0 24px; }
+  .empty .logo { width: 44px; height: 44px; font-size: 24px; border-radius: 8px; margin: 0 0 18px; }
+  .empty .kicker { font: 600 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .empty h1 { font: 750 30px/1.15 var(--sans); letter-spacing: -.025em; margin: 0 0 10px; }
+  .empty p { color: var(--muted); margin: 0 0 26px; max-width: 560px; font-size: 15px; }
+  .starters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; }
+  .starter { border: 1px solid var(--line); background: var(--panel); border-radius: var(--radius); padding: 13px 14px 13px 16px; font-size: 13.5px; position: relative; text-align: left; transition: border-color .15s, transform .15s; }
+  .starter b { display: block; font-weight: 650; margin-bottom: 2px; }
+  .starter span { color: var(--muted); font-size: 12.5px; }
+  .starter .tag { display: inline-block; font: 600 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+  .starter:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+  .msg { margin: 18px 0; }
+  .msg.user { display: flex; justify-content: flex-end; }
+  .msg.user .bubble { background: var(--user); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); padding: 10px 14px; border-radius: 8px 8px 2px 8px; max-width: 82%; white-space: pre-wrap; word-wrap: break-word; }
+  .msg.user .bubble.md .codeblock { margin: 6px 0; }
+  .msg.user .bubble.md p:last-child { margin-bottom: 0; }
+  .msg.user .files { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; margin-bottom: 6px; }
+  .msg.assistant { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .msg.assistant > .who { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--panel-2); font: 600 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .msg.assistant > .who .logo { width: 18px; height: 18px; font-size: 11px; border-radius: 4px; }
+  .msg.assistant > .body { padding: 14px 18px 10px; }
+  .md { min-width: 0; font-size: 15px; }
+  .md > :first-child { margin-top: 0; }
+  .md p { margin: 0 0 12px; }
+  .md h1, .md h2, .md h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.01em; margin: 18px 0 8px; line-height: 1.3; }
+  .md h1 { font-size: 19px; } .md h2 { font-size: 17px; } .md h3 { font-size: 15.5px; }
+  .md ul, .md ol { margin: 0 0 12px; padding-left: 22px; }
+  .md li { margin: 3px 0; }
+  .md li::marker { color: var(--accent); font-weight: 600; }
+  .md code { font-family: var(--mono); font-size: 12.5px; background: var(--accent-soft); color: var(--ink); padding: 1px 5px; border-radius: 4px; }
+  .md blockquote { margin: 0 0 12px; padding: 4px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+  .md a { color: var(--accent); }
+  .md hr { border: 0; border-top: 1px dashed var(--line); margin: 16px 0; }
+  .codeblock { margin: 0 0 14px; border: 1px solid var(--code-line); border-radius: 6px; overflow: hidden; background: var(--code-bg); color: var(--code-ink); }
+  .codeblock .bar { display: flex; justify-content: space-between; align-items: center; padding: 5px 10px 5px 14px; font: 600 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #7f8bab; border-bottom: 1px solid var(--code-line); }
+  .codeblock .bar button { border: 0; background: none; font: 600 11px var(--mono); color: #7f8bab; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+  .codeblock .bar button:hover { background: var(--code-line); color: #fff; }
+  .codeblock pre { margin: 0; padding: 12px 14px; overflow-x: auto; font: 12.8px/1.6 var(--mono); }
+  .codeblock pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  .tk-kw { color: #a5a0ff; font-weight: 600; } .tk-cm { color: #6b7799; font-style: italic; }
+  .tk-str { color: #ffcf7a; } .tk-ty { color: #5eead4; } .tk-attr { color: #7cc4ff; } .tk-sorry { color: #ff6b6b; font-weight: 700; }
+  .rule-ref { display: inline-block; font: 700 11px var(--mono); background: var(--hl-soft); color: var(--hl); border-radius: 3px; padding: 0 5px; cursor: pointer; border: 1px solid color-mix(in srgb, var(--hl) 30%, transparent); }
+  .rule-ref:hover { background: var(--hl); color: #fff; }
+  .cursor::after { content: ""; display: inline-block; width: 8px; height: 15px; background: var(--accent); margin-left: 2px; vertical-align: -2px; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; border: 1px solid var(--line); background: var(--panel-2); border-radius: 4px; padding: 2px 8px; color: var(--muted); }
+  .chip.file { font-family: var(--mono); }
+  .chip.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 35%, transparent); }
+  .chip.good { color: var(--good); border-color: color-mix(in srgb, var(--good) 35%, transparent); }
+  .chip button { border: 0; background: none; padding: 0; color: var(--faint); }
+  .msg-actions { display: flex; gap: 2px; margin-top: 6px; opacity: .55; transition: opacity .15s; }
+  .msg.assistant:hover .msg-actions { opacity: 1; }
+  .msg-actions button { border: 0; background: none; font: 600 11px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding: 3px 8px; border-radius: 4px; }
+  .msg-actions button:hover { background: var(--accent-soft); color: var(--accent); }
+
+  .card { border: 1px solid var(--line); border-radius: 6px; background: var(--panel-2); margin: 0 0 14px; overflow: hidden; }
+  .card-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--line); }
+  .card-head .count { margin-left: auto; font-weight: 500; color: var(--muted); letter-spacing: .02em; text-transform: none; }
+  .card-row { display: grid; grid-template-columns: 56px 64px 1fr; gap: 10px; padding: 7px 12px; font-size: 13px; border-top: 1px solid var(--line); align-items: baseline; }
+  .card-row:first-of-type { border-top: 0; }
+  .card-row .ln { font: 11.5px var(--mono); color: var(--faint); }
+  .card-row .txt { white-space: pre-wrap; word-break: break-word; }
+  .card-row .txt.mono { font: 12px/1.5 var(--mono); }
+  .sev { font: 700 10px var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 1px 6px; border-radius: 3px; justify-self: start; }
+  .sev.major, .sev.error { background: var(--bad-soft); color: var(--bad); }
+  .sev.minor, .sev.warning, .sev.sorry { background: var(--warn-soft); color: var(--warn); }
+  .sev.info, .sev.hint { background: var(--accent-soft); color: var(--accent); }
+  .card-ok { padding: 10px 12px; font-size: 13px; color: var(--muted); }
+
+  .composer-wrap { padding: 0 24px 14px; }
+  .composer { max-width: 800px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 10px 10px 8px 14px; }
+  .composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), var(--shadow); }
+  .composer .files { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .composer textarea { width: 100%; border: 0; outline: 0; resize: none; background: none; color: var(--ink); font: 15px/1.5 var(--sans); max-height: 240px; padding: 4px 0; }
+  .composer-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+  .composer-row .spacer { flex: 1; }
+  .model-pill { font: 600 11.5px var(--mono); color: var(--muted); border: 1px solid var(--line); background: var(--panel-2); padding: 4px 9px; border-radius: 5px; }
+  .model-pill:hover { border-color: var(--accent); color: var(--accent); }
+  .send { width: 34px; height: 34px; border-radius: 7px; border: 0; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; }
+  .send:hover:not(:disabled) { background: var(--accent-2); }
+  .send:disabled { opacity: .3; cursor: default; }
+  .send.stop { background: var(--bad); color: #fff; }
+  .foot-note { max-width: 800px; margin: 8px auto 0; text-align: center; font: 11.5px var(--mono); color: var(--faint); }
+  .foot-note code { font-family: var(--mono); color: var(--muted); }
+
+  /* Lean pane */
+  .lean { display: none; flex-direction: column; min-width: 0; height: 100vh; border-left: 1px solid var(--line); background: var(--panel); }
+  .app.lean-open .lean { display: flex; }
+  .lean-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); min-height: 53px; }
+  .lean-head .spacer { flex: 1; }
+  .file-tab { font: 600 12px var(--mono); padding: 4px 9px; border-radius: 5px; background: var(--code-bg); color: var(--code-ink); }
+  .lstat { display: inline-flex; align-items: center; gap: 6px; font: 600 11.5px var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .lstat i { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
+  .lstat.ok i { background: #22c55e; } .lstat.err i { background: #ef4444; } .lstat.warn i { background: #f59e0b; }
+  .lstat.busy i { background: var(--accent); animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  .switch { display: inline-flex; align-items: center; gap: 6px; font: 600 11.5px var(--mono); color: var(--muted); cursor: pointer; user-select: none; }
+  .switch input { position: absolute; opacity: 0; pointer-events: none; }
+  .switch .track { width: 28px; height: 16px; border-radius: 8px; background: var(--line); position: relative; transition: background .15s; }
+  .switch .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .switch input:checked + .track { background: var(--accent); }
+  .switch input:checked + .track::after { transform: translateX(12px); }
+  .switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn-review { display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--accent); color: var(--accent-ink); padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; white-space: nowrap; }
+  .btn-review:hover:not(:disabled) { background: var(--accent-2); }
+  .btn-review:disabled { opacity: .45; cursor: default; }
+
+  .ed { position: relative; flex: 1; display: flex; min-height: 0; background: var(--code-bg); color: var(--code-ink); font: 13px/20px var(--mono); }
+  .gutter { width: 52px; flex: none; overflow: hidden; position: relative; border-right: 1px solid var(--code-line); color: var(--code-muted); text-align: right; user-select: none; }
+  .gutter-inner { position: absolute; top: 0; left: 0; right: 0; padding: 10px 10px 10px 0; will-change: transform; }
+  .gl { height: 20px; position: relative; }
+  .gl::before { content: ""; position: absolute; left: 7px; top: 6px; width: 8px; height: 8px; border-radius: 50%; }
+  .gl.m-error::before { background: #ff6b6b; } .gl.m-warning::before, .gl.m-sorry::before { background: #f5b14c; }
+  .gl.m-hint::before { background: #8b85ff; } .gl.m-info::before { background: #5f6b8a; }
+  .gl.m-error, .gl.m-warning { color: var(--code-ink); }
+  .code-wrap { position: relative; flex: 1; overflow: hidden; }
+  .layer { position: absolute; top: 0; left: 0; padding: 10px 14px; min-width: 100%; will-change: transform; pointer-events: none; }
+  .hl { margin: 0; white-space: pre; font: inherit; tab-size: 2; }
+  .decor .dl { position: absolute; left: 0; width: 100000px; height: 20px; }
+  .decor .dl.m-error { background: rgba(255, 107, 107, .09); }
+  .decor .dl.m-warning, .decor .dl.m-sorry { background: rgba(245, 177, 76, .07); }
+  .decor .dl.m-hint { background: rgba(139, 133, 255, .07); }
+  .decor .sq { position: absolute; height: 0; border-bottom: 2px dotted #ff6b6b; }
+  .decor .sq.m-warning, .decor .sq.m-sorry { border-bottom-color: #f5b14c; }
+  .code-wrap textarea { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 10px 14px; border: 0; outline: 0; resize: none; background: transparent; color: transparent; caret-color: #fff; font: inherit; white-space: pre; tab-size: 2; overflow: auto; z-index: 2; }
+  .code-wrap textarea::selection { background: rgba(124, 116, 255, .4); color: transparent; }
+
+  .lmsgs { height: 36%; min-height: 140px; border-top: 1px solid var(--line); display: flex; flex-direction: column; background: var(--panel-2); }
+  .ltabs { display: flex; align-items: center; gap: 2px; padding: 0 8px; border-bottom: 1px solid var(--line); }
+  .ltabs button { border: 0; background: none; padding: 8px 10px; font: 600 11.5px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid transparent; }
+  .ltabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+  .ltabs .note { margin-left: auto; font: 11px var(--mono); color: var(--faint); padding-right: 6px; }
+  .lmlist { flex: 1; overflow-y: auto; }
+  .lm { display: grid; grid-template-columns: 62px 70px 1fr; gap: 8px; padding: 7px 12px; border-bottom: 1px solid var(--line); font-size: 12.5px; cursor: pointer; align-items: baseline; }
+  .lm:hover { background: var(--panel); }
+  .lm .pos { font: 11.5px var(--mono); color: var(--faint); }
+  .lm .txt { font: 12px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; }
+  .lm .txt.prose { font: 12.5px/1.5 var(--sans); }
+  .lempty { padding: 14px 12px; color: var(--muted); font-size: 13px; }
+  .loff { margin: 10px 12px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 6px; font-size: 12.5px; color: var(--muted); background: var(--panel); }
+  .loff code, .loff pre { font: 11.5px/1.5 var(--mono); }
+  .loff pre { margin: 6px 0; padding: 8px; background: var(--code-bg); color: var(--code-ink); border-radius: 5px; overflow-x: auto; white-space: pre; }
+  .loff button { border: 1px solid var(--line); background: var(--panel-2); border-radius: 5px; padding: 3px 9px; font-size: 12px; margin-right: 6px; }
+  .narrow-only { display: none; }
+
+  /* Rule drawer (overlay) */
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(360px, 92vw); background: var(--panel-2); border-left: 1px solid var(--line); overflow-y: auto; z-index: 30; transform: translateX(100%); transition: transform .2s ease; box-shadow: var(--shadow); }
+  .drawer.open { transform: none; }
+  .drawer-head { display: flex; align-items: center; padding: 12px 14px; position: sticky; top: 0; background: var(--panel-2); border-bottom: 1px solid var(--line); z-index: 1; }
+  .drawer-head h2 { flex: 1; margin: 0; font: 700 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+  .drawer-sub { padding: 8px 14px 0; font: 11px var(--mono); color: var(--muted); }
+  .rule-card { margin: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 6px; padding: 11px 13px; font-size: 13px; }
+  .rule-card.flash { outline: 2px solid var(--hl); outline-offset: 1px; }
+  .rule-card h3 { margin: 0 0 2px; font: 700 13.5px var(--sans); }
+  .rule-card .cat { font: 11px var(--mono); color: var(--muted); margin-bottom: 8px; }
+  .rule-card ul { padding-left: 18px; margin: 6px 0 0; }
+  .rule-card li { margin: 3px 0; }
+  .draft { font: 700 9.5px var(--mono); text-transform: uppercase; letter-spacing: .08em; background: var(--hl-soft); color: var(--hl); border-radius: 3px; padding: 1px 5px; margin-left: 6px; vertical-align: 1px; }
+
+  dialog { border: 1px solid var(--line); border-radius: 10px; padding: 0; background: var(--panel); color: var(--ink); width: min(560px, 92vw); box-shadow: var(--shadow); }
+  dialog::backdrop { background: rgba(8,12,24,.55); backdrop-filter: blur(2px); }
+  .dlg-head { padding: 16px 20px 6px; }
+  .dlg-head h2 { margin: 0; font: 750 19px var(--sans); letter-spacing: -.01em; }
+  .dlg-head p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  .dlg-body { padding: 10px 20px; display: grid; gap: 12px; max-height: 64vh; overflow-y: auto; }
+  .dlg-section { font: 700 10.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-top: 4px; }
+  .field label { display: block; font: 700 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 5px; color: var(--muted); }
+  .field .hint { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .field input, .field textarea { width: 100%; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); border-radius: 6px; padding: 8px 10px; font: 13.5px var(--sans); }
+  .field input:focus, .field textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); border-color: var(--accent); }
+  .field textarea { font: 12px/1.5 var(--mono); min-height: 120px; resize: vertical; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row-test { display: flex; gap: 8px; align-items: center; }
+  .row-test input { flex: 1; }
+  .dlg-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 16px; border-top: 1px solid var(--line); }
+  .btn { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 7px 14px; font-size: 13.5px; font-weight: 550; white-space: nowrap; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn.ghost { margin-right: auto; }
+  .test-out { font-size: 12px; color: var(--muted); }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (max-width: 1100px) {
+    .app.lean-open { grid-template-columns: var(--sidew) minmax(0, 1fr); }
+    .app.lean-open .main { display: none; }
+    .narrow-only { display: grid; }
+  }
+  @media (max-width: 760px) {
+    .app { --sidew: 0px; }
+    .app.mobile-side .sidebar { position: fixed; inset: 0 auto 0 0; width: 252px; z-index: 20; box-shadow: var(--shadow); }
+    .starters { grid-template-columns: 1fr; }
+    .switch .lbl { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app lean-open" id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">⊢</div>
+      <div class="brand-name"><span class="app-name">Project Name</span><small>Mathlib 4 mentor</small></div>
+    </div>
+    <button class="new-chat" id="newChat">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      New session
+    </button>
+    <div class="side-label">Sessions</div>
+    <nav class="history" id="history"></nav>
+    <div class="side-foot">
+      <button class="side-btn" id="openRules">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+        Rule cards <span id="ruleCount" style="color:var(--side-muted);font-size:12px"></span>
+      </button>
+      <button class="side-btn" id="openSettings">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Demo mode — connect model</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn" id="toggleSide" title="Toggle sidebar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+      </button>
+      <div class="chat-title" id="chatTitle">New session</div>
+      <button class="pill-btn on" id="toggleLean" title="Show or hide the Lean editor">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+        Lean editor
+      </button>
+    </header>
+
+    <section class="thread" id="thread"><div class="thread-inner" id="threadInner"></div></section>
+
+    <footer class="composer-wrap">
+      <div class="composer">
+        <div class="files" id="pendingFiles"></div>
+        <textarea id="input" rows="1" placeholder="Ask about the proof, a Mathlib rule, or what to do next…"></textarea>
+        <div class="composer-row">
+          <button class="icon-btn" id="attachBtn" title="Attach .lean file to this message">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          </button>
+          <input type="file" id="fileInput" accept=".lean,.md,.txt" multiple class="sr">
+          <div class="spacer"></div>
+          <button class="model-pill" id="modelPill" title="Model settings">mentor (demo)</button>
+          <button class="send" id="sendBtn" disabled title="Send">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="foot-note"><span class="app-name">Project Name</span> guides; you write the formalization. Always confirm with <code>lake build</code> and <code>#lint</code>.</div>
+    </footer>
+  </main>
+
+  <section class="lean" id="leanPane" aria-label="Lean editor">
+    <div class="lean-head">
+      <button class="icon-btn narrow-only" id="backToChat" title="Back to chat">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <span class="file-tab">Main.lean</span>
+      <span class="lstat" id="leanStatus" role="status"><i></i><span>Connecting…</span></span>
+      <div class="spacer"></div>
+      <label class="switch" title="Ask the mentor to review automatically when you pause (at most once a minute)">
+        <input type="checkbox" id="autoReview"><span class="track"></span><span class="lbl">Auto</span>
+      </label>
+      <button class="btn-review" id="reviewBtn" title="Send the file and Lean's messages to the mentor">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        Review
+      </button>
+      <button class="icon-btn" id="leanOpenFile" title="Open a .lean file">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      </button>
+      <button class="icon-btn" id="leanDownload" title="Download Main.lean">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>
+      </button>
+      <button class="icon-btn" id="leanPlayground" title="Open this file in the official Lean playground">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+      </button>
+      <input type="file" id="leanFile" accept=".lean,.txt" class="sr">
+    </div>
+    <div class="ed">
+      <div class="gutter"><div class="gutter-inner" id="gutter"></div></div>
+      <div class="code-wrap">
+        <div class="layer decor" id="decor"></div>
+        <pre class="layer hl" id="hl" aria-hidden="true"></pre>
+        <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Lean code"></textarea>
+      </div>
+    </div>
+    <div class="lmsgs">
+      <div class="ltabs" role="tablist">
+        <button id="tabMsgs" class="on">Messages</button>
+        <button id="tabGoals">Goals</button>
+        <span class="note" id="leanNote"></span>
+      </div>
+      <div class="lmlist" id="leanList"></div>
+    </div>
+  </section>
+
+  <aside class="drawer" id="drawer" aria-label="Rule cards">
+    <div class="drawer-head">
+      <h2>Rule cards</h2>
+      <button class="icon-btn" id="closeRules" title="Close">✕</button>
+    </div>
+    <div class="drawer-sub" id="ruleSource"></div>
+    <div id="ruleList"></div>
+  </aside>
+</div>
+
+<dialog id="settings">
+  <form method="dialog" id="settingsForm">
+    <div class="dlg-head">
+      <h2>Connections</h2>
+      <p>The model and the Lean checker both run as local servers. Leave the model URL blank to stay in demo mode.</p>
+    </div>
+    <div class="dlg-body">
+      <div class="dlg-section">Lean checker</div>
+      <div class="field">
+        <label for="sLean">Lean server URL</label>
+        <div class="row-test"><input id="sLean" placeholder="http://localhost:8765"><button type="button" class="btn" id="testLean">Test</button></div>
+        <div class="hint">Run <code>python lean_server.py --project output_ArrowsReformalization --rules modelRules</code>. <span class="test-out" id="testLeanOut"></span></div>
+      </div>
+      <div class="dlg-section">Model</div>
+      <div class="field">
+        <label for="sUrl">Model endpoint base URL</label>
+        <div class="row-test"><input id="sUrl" placeholder="http://localhost:8000/v1"><button type="button" class="btn" id="testConn">Test</button></div>
+        <div class="hint">Any OpenAI-compatible server (vLLM, Ollama, llama.cpp). The page calls <code>{base}/chat/completions</code>. <span class="test-out" id="testOut"></span></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="sModel">Model name</label>
+          <input id="sModel" placeholder="mentor-lora">
+        </div>
+        <div class="field">
+          <label for="sTemp">Temperature</label>
+          <input id="sTemp" type="number" step="0.1" min="0" max="2" placeholder="0.2">
+        </div>
+      </div>
+      <div class="field">
+        <label for="sKey">API key (optional)</label>
+        <input id="sKey" type="password" placeholder="Stored only in this browser">
+      </div>
+      <div class="field">
+        <label for="sPrompt">Mentor system prompt</label>
+        <textarea id="sPrompt"></textarea>
+        <div class="hint">Retrieved rule cards, rule checks and Lean's messages are added after this prompt on each turn.</div>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn ghost" id="resetPrompt">Reset prompt</button>
+      <button type="button" class="btn" id="cancelSettings">Cancel</button>
+      <button type="submit" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* ===== Rename the project here (one place). ===== */
+const APP_NAME = "Project Name";
+const STORE_PREFIX = "mathlib-mentor:";
+document.querySelectorAll(".app-name").forEach(n => n.textContent = APP_NAME);
+document.title = APP_NAME + " — Mathlib mentor";
+
+/* ============================================================
+   Rule cards. Loaded from the Lean server (/rules reads
+   modelRules/*.md). This small built-in set is the fallback.
+   ============================================================ */
+const STOP = new Set("with that this from instead used using into than when where which their there these those other each have will should must also only rather being".split(" "));
+function withKeywords(r) {
+  const words = ((r.title || "") + " " + (r.smell || "")).toLowerCase().match(/[a-z][a-z0-9_'*]{3,}/g) || [];
+  return Object.assign({}, r, { keywords: [...new Set(words.filter(w => !STOP.has(w)))] });
+}
+const BUILTIN_RULES = [
+  { id: "RULE-01", title: "Casing Conventions by Return Type", category: "Naming",
+    source: "https://leanprover-community.github.io/contribute/naming.html",
+    smell: "structure or class in snake_case; theorem in UpperCamelCase; broken acronyms",
+    subrules: ["01.1 — Terms of Props (proofs, theorem names) use snake_case.",
+               "01.2 — Props and Types (inductives, structures, classes) are UpperCamelCase.",
+               "01.4 — All other terms of Types are lowerCamelCase."] },
+  { id: "RULE-12", title: "File Header and Module Docstring Conventions", category: "Documentation",
+    source: "https://leanprover-community.github.io/contribute/doc.html",
+    smell: "missing copyright header, module token, sorted imports or /-! module docstring",
+    subrules: ["12.1 — Copyright header, then `module`, then imports, then a `/-! … -/` module docstring.",
+               "12.3 — The module docstring starts with a first-level `#` title and a summary."] },
+  { id: "RULE-17", title: "Line Length and Declaration Length Conventions", category: "Style",
+    source: "https://leanprover-community.github.io/contribute/style.html",
+    smell: "lines longer than 100 characters; proofs longer than ~30 lines",
+    subrules: ["17.1 — Lines should not be longer than 100 characters."] },
+  { id: "GAP-01", title: "Hardcoded universe level and publishing markup", category: "Integration", draft: true,
+    source: "projectDocs/GAP_AUDIT.md (GAP 1)",
+    smell: "variable {α : Type} instead of Type*; -- ANCHOR markers",
+    subrules: ["Use universe-polymorphic `{α : Type*}`.", "Remove `-- ANCHOR:` / `-- ANCHOR_END:` markers."] },
+  { id: "GAP-02", title: "Reinvented order structures", category: "Integration", draft: true,
+    source: "projectDocs/GAP_AUDIT.md (GAP 2, GAP 3)",
+    smell: "custom Preorder' or hand-written lt instead of Mathlib's Preorder",
+    subrules: ["Reuse Mathlib's order classes and lemmas instead of redefining them.",
+               "Use Mathlib's `≤` and `<` instead of a hand-rolled strict order."] }
+];
+let RULES = BUILTIN_RULES.map(withKeywords);
+let rulesFromServer = false;
+
+
+const DEFAULT_PROMPT = `You are ${APP_NAME}, a mentor that helps a human reformalize an existing Lean 4 proof into a Mathlib 4 contribution.
+
+Hard rules:
+- Do NOT write complete proofs, complete declarations, or tactic scripts that close goals. The user writes the code.
+- You MAY: explain the mathematics, propose the logical structure of the proof, name existing Mathlib declarations to reuse, and show a single-line snippet only when it illustrates a convention.
+- When you flag a problem, cite the rule card by ID (e.g. RULE-01.2) and say what the refactor is in words.
+- If you are not sure a Mathlib declaration exists, say so and suggest how to search (exact?, Loogle, LeanSearch) rather than inventing a name.
+- Prefer short, structured answers: what's wrong, why Mathlib cares, what the user should do next.`;
+
+const REVIEW_SUFFIX = `
+
+The user pressed Review: their current Lean file and Lean's compiler output are attached. Go through it as a mentor:
+1. Lean errors first. Explain the first real error in plain words (later errors often follow from it) and what it means for the math.
+2. Mathlib rule problems, citing rule IDs.
+3. Existing Mathlib definitions or lemmas worth reusing instead of what the user wrote.
+Do not write corrected code or whole proofs; give at most one-line hints. If the file compiles cleanly, say so and focus on Mathlib style.`;
+
+const EXAMPLE_CODE = `import Mathlib.Order.Basic
+
+/-! ## Preorder'
+
+A total preorder over candidates \`α\`, representing an individual's preference ranking.
+-/
+variable {α : Type}
+
+-- ANCHOR: Preorder
+/-- A total preorder: reflexive, transitive, and total. -/
+structure Preorder' (α : Type) where
+  le : α → α → Prop
+  refl : ∀ a, le a a
+  trans : ∀ a b c, le a b → le b c → le a c
+  total : ∀ a b, le a b ∨ le b a
+-- ANCHOR_END: Preorder
+
+/-- Strict preference: \`a\` is strictly preferred to \`b\`. -/
+@[simp]
+def Preorder'.lt (p : Preorder' α) (a b : α) : Prop :=
+  p.le a b ∧ ¬p.le b a
+
+theorem Preorder'.lt_irrefl (p : Preorder' α) (a : α) : ¬p.lt a a := by
+  sorry
+`;
+
+/* ============================================================
+   Rule checks (browser preview). Quick pattern checks that run
+   on every keystroke; not a substitute for #lint.
+   ============================================================ */
+function runChecks(code) {
+  const out = [];
+  const lines = code.split("\n");
+  const KNOWN = ["Preorder", "PartialOrder", "LinearOrder", "Lattice", "Group", "Monoid", "Ring", "Field", "Finset", "Set", "Function", "Equiv"];
+  const isFile = /^\s*(public\s+)?import\s/m.test(code);
+  if (isFile) {
+    if (!/^\s*\/-[\s\S]*?Copyright[\s\S]*?-\//.test(code))
+      out.push({ ln: 1, rule: "RULE-12.1", sev: "minor", msg: "Missing copyright header (Copyright line, license line, Authors)." });
+    if (!/^\s*module\s*$/m.test(code))
+      out.push({ ln: 1, rule: "RULE-12.1", sev: "minor", msg: "Mathlib files are modules: add `module` right after the copyright header." });
+    if (!/\/-!/.test(code)) {
+      const lastImport = lines.reduce((acc, l, i) => /^\s*(public\s+|meta\s+)*import\s/.test(l) ? i + 1 : acc, 1);
+      out.push({ ln: lastImport, rule: "RULE-12.1", sev: "minor", msg: "Missing module docstring (`/-! # Title … -/`) after the imports." });
+    }
+  }
+  let inBlock = false;
+  lines.forEach((raw, i) => {
+    const ln = i + 1;
+    if (raw.length > 100) out.push({ ln, rule: "RULE-17.1", sev: "minor", msg: `Line is ${raw.length} characters; the limit is 100.` });
+    if (/--\s*ANCHOR(_END)?:/.test(raw))
+      out.push({ ln, rule: "GAP-01", sev: "minor", msg: "Publishing marker (-- ANCHOR) must be removed." });
+    let line = raw;
+    if (inBlock) { if (line.includes("-/")) { inBlock = false; } return; }
+    if (/^\s*\/-/.test(line) && !line.includes("-/", line.indexOf("/-") + 2)) { inBlock = true; return; }
+    line = line.replace(/--.*$/, "");
+    if (/[{(]\s*[\wα-ωΑ-Ω' ]+:\s*Type\s*[})]/.test(line))
+      out.push({ ln, rule: "GAP-01", sev: "minor", msg: "Hardcoded `Type`; use `Type*` for universe polymorphism." });
+    let m;
+    if ((m = line.match(/^\s*(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+|public\s+|noncomputable\s+)*(structure|class|inductive)\s+([A-Za-z_][\w'.]*)/))) {
+      const name = m[2].split(".").pop();
+      if (/^[a-z]/.test(name) || /_/.test(name))
+        out.push({ ln, rule: "RULE-01.2", sev: "major", msg: `${m[1]} \`${name}\` should be UpperCamelCase.` });
+      const base = name.replace(/'+$/, "");
+      if (name.endsWith("'") && KNOWN.includes(base))
+        out.push({ ln, rule: "GAP-02", sev: "major", msg: `\`${name}\` looks like a reinvented Mathlib \`${base}\`. Reuse the existing one.` });
+    }
+    if ((m = line.match(/^\s*(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+|public\s+)*(theorem|lemma)\s+([A-Za-z_][\w'.]*)/))) {
+      const name = m[2].split(".").pop();
+      if (/^[A-Z]/.test(name))
+        out.push({ ln, rule: "RULE-01.1", sev: "major", msg: `${m[1]} \`${name}\` should be snake_case.` });
+    }
+  });
+  return out.sort((a, b) => a.ln - b.ln);
+}
+
+function extractLean(text, files) {
+  const parts = [];
+  const re = /```(?:lean4?|)\n([\s\S]*?)```/g;
+  let m;
+  while ((m = re.exec(text))) parts.push(m[1]);
+  if (!parts.length && /^\s*(theorem|lemma|def|structure|class|inductive|variable|instance|import)\b/m.test(text)) parts.push(text);
+  (files || []).filter(f => /\.lean$/i.test(f.name)).forEach(f => parts.push(f.content));
+  return parts.join("\n");
+}
+
+function retrieveRules(text, findings) {
+  const t = text.toLowerCase();
+  const forced = new Set((findings || []).map(f => f.rule.split(".")[0]).filter(r => r !== "—"));
+  const scored = RULES.map(r => ({ r, s: forced.has(r.id) ? 100 : r.keywords.reduce((n, k) => n + (t.includes(k) ? 1 : 0), 0) }));
+  return scored.filter(x => x.s >= 3).sort((a, b) => b.s - a.s).slice(0, 5).map(x => x.r);
+}
+
+function ruleContext(rules) {
+  if (!rules.length) return "";
+  return "\n\nRetrieved rule cards:\n" + rules.map(r =>
+    `[${r.id}] ${r.title} (${r.category})${r.draft ? " [draft]" : ""}\n` + (r.subrules || []).map(s => "  - " + s).join("\n")
+  ).join("\n");
+}
+
+/* ============================================================
+   State + storage
+   ============================================================ */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(STORE_PREFIX + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(STORE_PREFIX + k, JSON.stringify(v)); } catch {} }
+};
+let settings = Object.assign({ url: "", model: "", key: "", temp: 0.2, prompt: DEFAULT_PROMPT, leanUrl: "http://localhost:8765" }, store.get("settings", {}));
+let chats = store.get("chats", []);
+let currentId = null;
+let pending = [];
+let controller = null;
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const uid = () => Math.random().toString(36).slice(2, 10);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const save = () => store.set("chats", chats);
+const current = () => chats.find(c => c.id === currentId);
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
+/* ============================================================
+   Markdown + Lean highlighting (no dependencies)
+   ============================================================ */
+const LEAN_KW = /^(theorem|lemma|def|structure|class|instance|inductive|where|variable|namespace|end|open|import|section|by|fun|have|show|exact|intro|intros|apply|rw|simp|simp_all|omega|aesop|calc|match|with|let|in|if|then|else|noncomputable|private|protected|public|module|abbrev|example|deriving|extends|at|obtain|rcases|refine|constructor|cases|induction|use|unfold|decide|exact\?|apply\?|meta)$/;
+function highlightLean(src) {
+  const re = /(\/-[\s\S]*?(?:-\/|$)|--[^\n]*)|("(?:\\.|[^"\\])*")|(@\[[^\]]*\])|\b(sorry)\b|\b(Type\*?|Prop|Sort\*?)(?![\w])|([A-Za-z_][\w?]*)/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    if (m[1]) out += `<span class="tk-cm">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="tk-str">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="tk-attr">${esc(m[3])}</span>`;
+    else if (m[4]) out += `<span class="tk-sorry">sorry</span>`;
+    else if (m[5]) out += `<span class="tk-ty">${esc(m[5])}</span>`;
+    else out += LEAN_KW.test(m[6]) ? `<span class="tk-kw">${m[6]}</span>` : esc(m[6]);
+    last = re.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+
+function inline(s) {
+  s = esc(s);
+  const codes = [];
+  s = s.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+       .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>")
+       .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+       .replace(/\b((?:RULE|GAP)-\d{2}(?:\.\d+)?)\b/g, '<button class="rule-ref" data-rule="$1">$1</button>');
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+}
+
+function renderMarkdown(md) {
+  const blocks = [];
+  md = md.replace(/```(\w*)\n?([\s\S]*?)(```|$)/g, (_, lang, code) => {
+    blocks.push({ lang: lang || "lean", code: code.replace(/\n$/, "") });
+    return `\n\u0001${blocks.length - 1}\u0001\n`;
+  });
+  const lines = md.split("\n");
+  let html = "", list = null, para = [];
+  const flushPara = () => { if (para.length) { html += `<p>${inline(para.join(" "))}</p>`; para = []; } };
+  const flushList = () => { if (list) { html += `</${list}>`; list = null; } };
+  for (const line of lines) {
+    let m;
+    if ((m = line.match(/^\u0001(\d+)\u0001$/))) {
+      flushPara(); flushList();
+      const b = blocks[+m[1]];
+      const body = /^lean/.test(b.lang) ? highlightLean(b.code) : esc(b.code);
+      html += `<div class="codeblock"><div class="bar"><span>${esc(b.lang)}</span><button data-copy="${+m[1]}">Copy</button></div><pre><code>${body}</code></pre></div>`;
+    } else if ((m = line.match(/^(#{1,3})\s+(.*)/))) {
+      flushPara(); flushList(); html += `<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`;
+    } else if ((m = line.match(/^\s*[-*]\s+(.*)/)) || (m = line.match(/^\s*\d+[.)]\s+(.*)/))) {
+      flushPara();
+      const type = /^\s*\d/.test(line) ? "ol" : "ul";
+      if (list !== type) { flushList(); html += `<${type}>`; list = type; }
+      html += `<li>${inline(m[1])}</li>`;
+    } else if ((m = line.match(/^>\s?(.*)/))) {
+      flushPara(); flushList(); html += `<blockquote>${inline(m[1])}</blockquote>`;
+    } else if (/^---+$/.test(line.trim())) {
+      flushPara(); flushList(); html += "<hr>";
+    } else if (!line.trim()) {
+      flushPara(); flushList();
+    } else {
+      flushList(); para.push(line.trim());
+    }
+  }
+  flushPara(); flushList();
+  return { html, blocks };
+}
+
+/* ============================================================
+   Lean editor
+   ============================================================ */
+const LINE_H = 20, PAD = 10;
+const codeEl = $("code"), hlEl = $("hl"), decorEl = $("decor"), gutterEl = $("gutter");
+let lastCheck = null;          // { code, messages, sorries, notes, ms, offline, error }
+let lastHints = [];            // rule checks for the editor
+let checkSeq = 0, checkTimer = null, busyTimer = null, leanReady = false;
+let leanTab = "msgs";
+
+const ABBREV = {
+  to: "→", r: "→", l: "←", "<->": "↔", iff: "↔", and: "∧", or: "∨", not: "¬", neg: "¬",
+  ne: "≠", neq: "≠", le: "≤", leq: "≤", ge: "≥", geq: "≥", forall: "∀", all: "∀", exists: "∃", ex: "∃",
+  lam: "λ", fun: "λ", N: "ℕ", Z: "ℤ", Q: "ℚ", R: "ℝ", C: "ℂ", in: "∈", notin: "∉", sub: "⊆", subseteq: "⊆",
+  ssub: "⊂", cap: "∩", cup: "∪", inter: "∩", union: "∪", circ: "∘", comp: "∘", x: "×", times: "×",
+  sup: "⊔", inf: "⊓", bot: "⊥", top: "⊤", "<": "⟨", ">": "⟩", "|-": "⊢", vdash: "⊢", "-1": "⁻¹", inv: "⁻¹",
+  cdot: "·", ".": "·", emptyset: "∅", empty: "∅", mid: "∣",
+  0: "₀", 1: "₁", 2: "₂", 3: "₃", 4: "₄",
+  a: "α", alpha: "α", b: "β", beta: "β", g: "γ", gamma: "γ", d: "δ", delta: "δ", e: "ε", epsilon: "ε",
+  s: "σ", sigma: "σ", p: "π", pi: "π", m: "μ", mu: "μ", f: "φ", phi: "φ", t: "τ", tau: "τ", w: "ω", omega: "ω"
+};
+
+function getCode() { return codeEl.value; }
+
+function setCode(text, keepUndo) {
+  codeEl.value = text;
+  onCodeChange(true);
+}
+
+function syncScroll() {
+  const x = codeEl.scrollLeft, y = codeEl.scrollTop;
+  hlEl.style.transform = decorEl.style.transform = `translate(${-x}px, ${-y}px)`;
+  gutterEl.style.transform = `translateY(${-y}px)`;
+}
+
+function renderEditor() {
+  const code = getCode();
+  hlEl.innerHTML = highlightLean(code) + "\n ";
+  const lines = code.split("\n");
+  // collect marks: compiler messages, sorries, rule hints
+  const marks = [];
+  if (lastCheck && !lastCheck.offline) {
+    lastCheck.messages.forEach(m => marks.push({ line: m.line, col: m.col, endLine: m.endLine, endCol: m.endCol, kind: m.severity === "error" ? "error" : m.severity === "warning" ? "warning" : "info" }));
+    lastCheck.sorries.forEach(s => marks.push({ line: s.line, col: s.col, endLine: s.line, endCol: s.col + 5, kind: "sorry" }));
+  }
+  lastHints.forEach(h => marks.push({ line: h.ln, kind: "hint" }));
+  const rank = { error: 4, warning: 3, sorry: 2, hint: 1, info: 0 };
+  const byLine = {};
+  marks.forEach(m => { if (!byLine[m.line] || rank[m.kind] > rank[byLine[m.line]]) byLine[m.line] = m.kind; });
+  let g = "";
+  for (let i = 1; i <= lines.length; i++) g += `<div class="gl${byLine[i] ? " m-" + byLine[i] : ""}">${i}</div>`;
+  gutterEl.innerHTML = g;
+  let d = "";
+  Object.entries(byLine).forEach(([ln, kind]) => { if (kind !== "info") d += `<div class="dl m-${kind}" style="top:${PAD + (ln - 1) * LINE_H}px"></div>`; });
+  marks.filter(m => m.col != null && (m.kind === "error" || m.kind === "warning")).forEach(m => {
+    const text = lines[m.line - 1] || "";
+    const end = m.endLine === m.line ? Math.max(m.endCol, m.col + 1) : Math.max(text.length, m.col + 1);
+    d += `<div class="sq m-${m.kind}" style="top:${PAD + (m.line - 1) * LINE_H + 17}px;left:calc(14px + ${m.col}ch);width:${end - m.col}ch"></div>`;
+  });
+  decorEl.innerHTML = d;
+  syncScroll();
+}
+
+function setLeanStatus(kind, text) {
+  const s = $("leanStatus");
+  s.className = "lstat " + kind;
+  s.querySelector("span").textContent = text;
+  s.title = text;
+}
+
+function statusFromCheck() {
+  if (!lastCheck) return;
+  if (lastCheck.offline) { setLeanStatus("", lastCheck.starting ? "Lean is starting…" : "Lean server offline"); return; }
+  const e = lastCheck.messages.filter(m => m.severity === "error").length;
+  const w = lastCheck.messages.filter(m => m.severity === "warning").length;
+  const s = lastCheck.sorries.length;
+  const extra = [w ? plural(w, "warning") : "", s ? plural(s, "sorry").replace("sorrys", "sorries") : ""].filter(Boolean).join(" · ");
+  if (e) setLeanStatus("err", plural(e, "error") + (extra ? " · " + extra : ""));
+  else if (w || s) setLeanStatus("warn", "No errors · " + extra);
+  else setLeanStatus("ok", "No errors");
+}
+
+function renderLeanList() {
+  const list = $("leanList");
+  list.innerHTML = "";
+  $("tabMsgs").classList.toggle("on", leanTab === "msgs");
+  $("tabGoals").classList.toggle("on", leanTab === "goals");
+  const msgs = lastCheck && !lastCheck.offline ? lastCheck.messages : [];
+  const sorries = lastCheck && !lastCheck.offline ? lastCheck.sorries : [];
+  $("tabMsgs").textContent = `Messages (${msgs.length + lastHints.length})`;
+  $("tabGoals").textContent = `Goals (${sorries.length})`;
+  $("leanNote").textContent = lastCheck && !lastCheck.offline && lastCheck.ms != null ? `checked in ${lastCheck.ms} ms` : "";
+
+  if (leanTab === "goals") {
+    if (!sorries.length) { list.appendChild(el("div", "lempty", lastCheck && lastCheck.offline ? "Goals appear when the Lean server is running." : "No open goals: there is no <code>sorry</code> in the file.")); return; }
+    sorries.forEach(s => {
+      const row = el("div", "lm", `<span class="pos">L${s.line}:${s.col}</span><span class="sev sorry">sorry</span><span class="txt">${esc(s.goal)}</span>`);
+      row.onclick = () => jumpTo(s.line, s.col);
+      list.appendChild(row);
+    });
+    return;
+  }
+  if (lastCheck && lastCheck.offline) list.appendChild(offlineBox());
+  if (lastCheck && !lastCheck.offline && lastCheck.notes && lastCheck.notes.length)
+    lastCheck.notes.forEach(n => list.appendChild(el("div", "lm", `<span class="pos"></span><span class="sev info">note</span><span class="txt prose">${inline(n)}</span>`)));
+  msgs.forEach(m => {
+    const row = el("div", "lm", `<span class="pos">L${m.line}:${m.col}</span><span class="sev ${esc(m.severity)}">${esc(m.severity)}</span><span class="txt">${esc(m.text)}</span>`);
+    row.onclick = () => jumpTo(m.line, m.col);
+    list.appendChild(row);
+  });
+  lastHints.forEach(h => {
+    const row = el("div", "lm", `<span class="pos">L${h.ln}</span><span class="sev hint">rule</span><span class="txt prose"><button class="rule-ref" data-rule="${h.rule}">${h.rule}</button> ${inline(h.msg)}</span>`);
+    row.onclick = e => { if (!e.target.closest(".rule-ref")) jumpTo(h.ln, 0); };
+    list.appendChild(row);
+  });
+  if (!msgs.length && !lastHints.length && !(lastCheck && lastCheck.offline))
+    list.appendChild(el("div", "lempty", lastCheck ? "Lean reports no messages and the rule checks found nothing." : "Checking…"));
+}
+
+function offlineBox() {
+  const box = el("div", "loff");
+  const err = lastCheck && lastCheck.error ? `<div style="margin-bottom:6px">${esc(lastCheck.error)}</div>` : "";
+  box.innerHTML = lastCheck && lastCheck.starting
+    ? `<b>Lean is starting.</b> The first start builds the REPL and loads Mathlib, which can take a few minutes. This page retries automatically.`
+    : `${err}<b>No live Lean checking yet.</b> Start the checker next to your Lean project (it needs <code>lake build</code> to work there):
+      <pre>pip install lean-interact fastapi uvicorn
+python lean_server.py --project output_ArrowsReformalization --rules modelRules</pre>
+      Rule checks below still run in the browser.
+      <div style="margin-top:8px"><button data-act="retry">Retry</button><button data-act="settings">Server URL…</button><button data-act="playground">Open in Lean playground</button></div>`;
+  box.addEventListener("click", e => {
+    const act = e.target.dataset && e.target.dataset.act;
+    if (act === "retry") runCheck();
+    if (act === "settings") openSettings();
+    if (act === "playground") openPlayground();
+  });
+  return box;
+}
+
+function jumpTo(line, col) {
+  const lines = getCode().split("\n");
+  let idx = 0;
+  for (let i = 0; i < line - 1 && i < lines.length; i++) idx += lines[i].length + 1;
+  idx += Math.min(col || 0, (lines[line - 1] || "").length);
+  codeEl.focus();
+  codeEl.setSelectionRange(idx, idx);
+  codeEl.scrollTop = Math.max(0, (line - 1) * LINE_H - codeEl.clientHeight / 3);
+  syncScroll();
+}
+
+function onCodeChange(immediate) {
+  store.set("leanCode", getCode());
+  lastHints = runChecks(getCode());
+  renderEditor();
+  renderLeanList();
+  clearTimeout(checkTimer);
+  checkTimer = setTimeout(runCheck, immediate ? 0 : 700);
+  scheduleAuto();
+}
+
+async function runCheck() {
+  const code = getCode();
+  const id = ++checkSeq;
+  const base = (settings.leanUrl || "").replace(/\/+$/, "");
+  clearTimeout(busyTimer);
+  if (!base) { lastCheck = { code, offline: true, error: "No Lean server URL set." }; afterCheck(); return; }
+  setLeanStatus("busy", "Checking…");
+  busyTimer = setTimeout(() => { if (id === checkSeq) setLeanStatus("busy", "Loading imports… (the first check is slow)"); }, 4000);
+  try {
+    const res = await fetch(base + "/check", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }),
+      signal: AbortSignal.timeout(300000)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (id !== checkSeq) return;
+    if (res.status === 503) { lastCheck = { code, offline: true, starting: true }; afterCheck(); setTimeout(() => { if (id === checkSeq) runCheck(); }, 3000); return; }
+    if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+    leanReady = true;
+    lastCheck = { code, messages: data.messages || [], sorries: data.sorries || [], notes: data.notes || [], ms: data.ms, offline: false };
+    if (!rulesFromServer) loadServerRules();
+  } catch (e) {
+    if (id !== checkSeq) return;
+    leanReady = false;
+    lastCheck = { code, offline: true, error: e.name === "TypeError" ? "" : e.message };
+  }
+  afterCheck();
+}
+
+function afterCheck() {
+  clearTimeout(busyTimer);
+  statusFromCheck();
+  renderEditor();
+  renderLeanList();
+  scheduleAuto();
+}
+
+async function loadServerRules() {
+  try {
+    const base = (settings.leanUrl || "").replace(/\/+$/, "");
+    const res = await fetch(base + "/rules");
+    const data = await res.json();
+    if (Array.isArray(data.rules) && data.rules.length) {
+      const ids = new Set(data.rules.map(r => r.id));
+      // keep built-in GAP drafts until the real GAP cards are written
+      RULES = data.rules.concat(BUILTIN_RULES.filter(r => r.id.startsWith("GAP") && !ids.has(r.id))).map(withKeywords);
+      rulesFromServer = true;
+      renderRuleMeta();
+      if ($("drawer").classList.contains("open")) renderRules();
+    }
+  } catch {}
+}
+
+function insertAtCursor(text, from, to) {
+  codeEl.focus();
+  codeEl.setSelectionRange(from, to);
+  if (!document.execCommand || !document.execCommand("insertText", false, text)) {
+    codeEl.setRangeText(text, from, to, "end");
+    onCodeChange(false);
+  }
+}
+
+codeEl.addEventListener("keydown", e => {
+  if (e.key === "Tab" || e.key === " ") {
+    const pos = codeEl.selectionStart;
+    if (pos === codeEl.selectionEnd) {
+      const before = codeEl.value.slice(Math.max(0, pos - 12), pos);
+      const m = before.match(/\\([A-Za-z0-9<>.|\-]+)$/);
+      if (m && ABBREV[m[1]] !== undefined) {
+        e.preventDefault();
+        insertAtCursor(ABBREV[m[1]] + (e.key === " " ? " " : ""), pos - m[0].length, pos);
+        return;
+      }
+    }
+    if (e.key === "Tab") { e.preventDefault(); insertAtCursor("  ", codeEl.selectionStart, codeEl.selectionEnd); }
+  } else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    e.preventDefault(); reviewCurrent(false);
+  }
+});
+codeEl.addEventListener("input", () => onCodeChange(false));
+codeEl.addEventListener("scroll", syncScroll);
+
+function openPlayground() {
+  window.open("https://live.lean-lang.org/#code=" + encodeURIComponent(getCode()), "_blank", "noopener");
+}
+
+/* ============================================================
+   Review: send the editor file + Lean's output to the mentor
+   ============================================================ */
+let autoTimer = null, lastReviewedCode = null, lastAutoAt = 0;
+const AUTO_IDLE_MS = 15000, AUTO_MIN_GAP_MS = 60000;
+
+function summarizeCheck(lc) {
+  if (!lc || lc.offline) return { offline: true };
+  return {
+    errors: lc.messages.filter(m => m.severity === "error").length,
+    warnings: lc.messages.filter(m => m.severity === "warning").length,
+    sorries: lc.sorries.length,
+    messages: lc.messages.slice(0, 25).map(m => ({ severity: m.severity, line: m.line, col: m.col, text: m.text })),
+    goals: lc.sorries.slice(0, 10).map(s => ({ line: s.line, goal: s.goal }))
+  };
+}
+
+function compilerChip(cmp) {
+  if (!cmp) return "";
+  if (cmp.offline) return `<span class="chip">Lean offline</span>`;
+  const t = [plural(cmp.errors, "error"), cmp.warnings ? plural(cmp.warnings, "warning") : "", cmp.sorries ? `${cmp.sorries} sorry` : ""].filter(Boolean).join(" · ");
+  return `<span class="chip ${cmp.errors ? "bad" : "good"}">⚙ ${t}</span>`;
+}
+
+function compilerText(cmp) {
+  if (!cmp) return "";
+  if (cmp.offline) return "Lean compiler output: not available (the Lean server is not connected).";
+  let s = `Lean compiler output: ${plural(cmp.errors, "error")}, ${plural(cmp.warnings, "warning")}, ${cmp.sorries} sorry.`;
+  cmp.messages.forEach(m => { s += `\n- line ${m.line}, col ${m.col} [${m.severity}]: ${m.text.replace(/\s+/g, " ").slice(0, 400)}`; });
+  cmp.goals.forEach(g => { s += `\n- open goal at line ${g.line}: ${g.goal.replace(/\s+/g, " ").slice(0, 300)}`; });
+  return s;
+}
+
+function updateReviewBtn() {
+  const b = $("reviewBtn");
+  b.disabled = !!controller;
+  b.lastChild.textContent = controller ? " Reviewing…" : " Review";
+}
+
+async function reviewCurrent(auto) {
+  if (controller) return;
+  const code = getCode();
+  if (!code.trim()) return;
+  if (!lastCheck || lastCheck.code !== code) { clearTimeout(checkTimer); await runCheck(); }
+  lastReviewedCode = code;
+  if (auto) lastAutoAt = Date.now();
+  let c = current();
+  if (!c) { c = { id: uid(), title: "Review: Main.lean", messages: [], created: Date.now() }; chats.unshift(c); currentId = c.id; }
+  c.messages.push({
+    role: "user", review: true,
+    content: auto ? "Auto-review: look over my current Lean file." : "Look over my current Lean file.",
+    files: [{ name: "Main.lean", content: code }],
+    compiler: summarizeCheck(lastCheck)
+  });
+  if (window.innerWidth <= 1100) setLeanOpen(false);
+  await respond(c);
+}
+
+function scheduleAuto() {
+  clearTimeout(autoTimer);
+  if (!$("autoReview").checked) return;
+  autoTimer = setTimeout(() => {
+    const code = getCode();
+    if (controller || code === lastReviewedCode || !code.trim()) return;
+    if (!lastCheck || lastCheck.code !== code) return;   // wait for the check; afterCheck reschedules
+    const wait = AUTO_MIN_GAP_MS - (Date.now() - lastAutoAt);
+    if (wait > 0) { autoTimer = setTimeout(scheduleAuto, wait); return; }
+    reviewCurrent(true);
+  }, AUTO_IDLE_MS);
+}
+
+/* ============================================================
+   Chat rendering
+   ============================================================ */
+function renderHistory() {
+  const h = $("history"); h.innerHTML = "";
+  if (!chats.length) { h.appendChild(el("div", "side-label", "No sessions yet")); return; }
+  chats.forEach(c => {
+    const b = el("button", "hist-item" + (c.id === currentId ? " active" : ""));
+    b.innerHTML = `<span>${esc(c.title)}</span><button class="del" title="Delete">×</button>`;
+    b.onclick = e => {
+      if (e.target.classList.contains("del")) {
+        chats = chats.filter(x => x.id !== c.id); save();
+        if (currentId === c.id) currentId = null;
+        renderAll(); return;
+      }
+      currentId = c.id; renderAll();
+      $("app").classList.remove("mobile-side");
+    };
+    h.appendChild(b);
+  });
+}
+
+function compilerCard(cmp) {
+  const card = el("div", "card");
+  card.appendChild(el("div", "card-head", `<span>Lean compiler</span><span class="count">${plural(cmp.errors, "error")} · ${plural(cmp.warnings, "warning")} · ${cmp.sorries} sorry</span>`));
+  const shown = cmp.messages.filter(m => m.severity !== "info").slice(0, 6);
+  if (!shown.length) card.appendChild(el("div", "card-ok", "Lean accepts the file."));
+  shown.forEach(m => card.appendChild(el("div", "card-row", `<span class="ln">line ${m.line}</span><span class="sev ${esc(m.severity)}">${esc(m.severity)}</span><span class="txt mono">${esc(m.text.split("\n").slice(0, 4).join("\n"))}</span>`)));
+  return card;
+}
+
+function lintCard(findings) {
+  const card = el("div", "card");
+  card.appendChild(el("div", "card-head", `<span>Rule checks</span><span class="count">${findings.length ? plural(findings.length, "issue") : "clean"} · quick preview</span>`));
+  if (!findings.length) card.appendChild(el("div", "card-ok", "No rule-card patterns matched. This is not a substitute for <code>#lint</code>."));
+  findings.forEach(f => card.appendChild(el("div", "card-row",
+    `<span class="ln">line ${f.ln}</span><span class="sev ${f.sev}">${f.sev}</span><span>${f.rule !== "—" ? `<button class="rule-ref" data-rule="${f.rule}">${f.rule}</button> ` : ""}${inline(f.msg)}</span>`)));
+  return card;
+}
+
+function messageNode(msg, idx) {
+  if (msg.role === "user") {
+    const wrap = el("div", "msg user");
+    const col = el("div");
+    if ((msg.files && msg.files.length) || msg.compiler) {
+      const fs = el("div", "files");
+      (msg.files || []).forEach(f => fs.appendChild(el("span", "chip file", "📄 " + esc(f.name))));
+      if (msg.compiler) fs.insertAdjacentHTML("beforeend", compilerChip(msg.compiler));
+      col.appendChild(fs);
+    }
+    if (/```/.test(msg.content)) {
+      const r = renderMarkdown(msg.content);
+      const b = el("div", "bubble md", r.html);
+      b.style.whiteSpace = "normal"; b._blocks = r.blocks;
+      col.appendChild(b);
+    } else col.appendChild(el("div", "bubble", esc(msg.content)));
+    wrap.appendChild(col);
+    return wrap;
+  }
+  const wrap = el("div", "msg assistant");
+  wrap.appendChild(el("div", "who", `<span class="logo">⊢</span>${esc(APP_NAME)} · ${msg.review ? "review" : "mentor"}`));
+  const body = el("div", "body");
+  if (msg.compiler && !msg.compiler.offline) body.appendChild(compilerCard(msg.compiler));
+  if (msg.findings) body.appendChild(lintCard(msg.findings));
+  const md = el("div", "md");
+  const r = renderMarkdown(msg.content || "");
+  md.innerHTML = r.html || "";
+  md._blocks = r.blocks;
+  if (msg.streaming) md.classList.add("cursor");
+  body.appendChild(md);
+  const meta = el("div", "meta-row");
+  if (msg.rules && msg.rules.length)
+    meta.appendChild(el("span", "chip", "Retrieved: " + msg.rules.map(id => `<button class="rule-ref" data-rule="${id}">${id}</button>`).join(" ")));
+  if (msg.error) meta.appendChild(el("span", "chip bad", "⚠ " + esc(msg.error)));
+  if (meta.childNodes.length) body.appendChild(meta);
+  if (!msg.streaming) {
+    const acts = el("div", "msg-actions");
+    const copy = el("button", null, "Copy");
+    copy.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(msg.content); copy.textContent = "Copied"; setTimeout(() => copy.textContent = "Copy", 1200); };
+    acts.appendChild(copy);
+    const c = current();
+    if (c && idx === c.messages.length - 1) {
+      const regen = el("button", null, "Retry");
+      regen.onclick = () => regenerate();
+      acts.appendChild(regen);
+    }
+    body.appendChild(acts);
+  }
+  wrap.appendChild(body);
+  return wrap;
+}
+
+function renderThread() {
+  const inner = $("threadInner"); inner.innerHTML = "";
+  const c = current();
+  $("chatTitle").textContent = c ? c.title : "New session";
+  if (!c || !c.messages.length) { inner.appendChild(emptyState()); return; }
+  c.messages.forEach((m, i) => inner.appendChild(messageNode(m, i)));
+  $("thread").scrollTop = $("thread").scrollHeight;
+}
+
+function emptyState() {
+  const d = el("div", "empty");
+  d.innerHTML = `<div class="logo">⊢</div>
+    <div class="kicker">Lean 4 · Mathlib reformalization</div>
+    <h1>Bring a proof up to Mathlib</h1>
+    <p>Write in the Lean editor on the right; Lean checks it as you type. Press <b>Review</b> (or Ctrl+Enter) and ${esc(APP_NAME)} looks over the file and Lean's messages. You write the code.</p>`;
+  const s = el("div", "starters");
+  const STARTERS = [
+    ["Editor", "Review the example file", "Load Liang's Preorder' into the editor and review it",
+     () => { setCode(EXAMPLE_CODE); setLeanOpen(true); setTimeout(() => reviewCurrent(false), 50); }],
+    ["Plan", "Plan the proof structure", "Outline Arrow's theorem as Mathlib declarations",
+     "I want to formalize Arrow's impossibility theorem for Mathlib. Help me plan the skeleton: which definitions I need, which Mathlib structures to reuse, and the order of lemmas. Don't write the code."],
+    ["Rules", "Explain a naming rule", "When is a name snake_case vs UpperCamelCase?",
+     "Explain RULE-01 to me with a short example of each subrule. How would I name a Prop-valued predicate for independence of irrelevant alternatives?"],
+    ["Mathlib", "Find Mathlib replacements", "What already exists for total preorders?",
+     "My external proof defines its own total preorder and strict preference. What should I use from Mathlib instead, and how do I check it exists?"]
+  ];
+  STARTERS.forEach(([tag, t, sub, action]) => {
+    const b = el("button", "starter", `<span class="tag">${tag}</span><b>${t}</b><span>${sub}</span>`);
+    b.onclick = () => {
+      if (typeof action === "function") return action();
+      $("input").value = action; autosize(); updateSend(); $("input").focus();
+    };
+    s.appendChild(b);
+  });
+  d.appendChild(s);
+  return d;
+}
+
+function renderRuleMeta() {
+  $("ruleCount").textContent = `(${RULES.length})`;
+}
+
+function renderRules(flashId) {
+  const list = $("ruleList"); list.innerHTML = "";
+  $("ruleSource").textContent = rulesFromServer ? `${RULES.length} cards loaded from modelRules/` : "Built-in sample cards. Start the Lean server with --rules modelRules to load yours.";
+  RULES.forEach(r => {
+    const card = el("div", "rule-card");
+    card.id = "card-" + r.id;
+    card.innerHTML = `<h3>${esc(r.id)}: ${esc(r.title)}${r.draft ? '<span class="draft">draft</span>' : ""}</h3>
+      <div class="cat">${esc(r.category)}${r.source ? " · " + (/^https?:/.test(r.source) ? `<a href="${esc(r.source)}" target="_blank" rel="noopener">source</a>` : esc(r.source)) : ""}</div>
+      <ul>${(r.subrules || []).map(s => `<li>${inline(s)}</li>`).join("")}</ul>`;
+    list.appendChild(card);
+  });
+  if (flashId) {
+    const card = $("card-" + flashId.split(".")[0]);
+    if (card) { card.scrollIntoView({ block: "center", behavior: "smooth" }); card.classList.add("flash"); setTimeout(() => card.classList.remove("flash"), 1600); }
+  }
+}
+
+function renderStatus() {
+  const live = !!settings.url;
+  $("statusDot").classList.toggle("live", live);
+  $("statusText").textContent = live ? "Connected: " + (settings.model || "model") : "Demo mode — connect model";
+  $("modelPill").textContent = live ? (settings.model || "custom model") : "mentor (demo)";
+}
+
+function renderPending() {
+  const p = $("pendingFiles"); p.innerHTML = "";
+  pending.forEach((f, i) => {
+    const chip = el("span", "chip file", `📄 ${esc(f.name)} <button title="Remove">×</button>`);
+    chip.querySelector("button").onclick = () => { pending.splice(i, 1); renderPending(); updateSend(); };
+    p.appendChild(chip);
+  });
+}
+
+function renderAll() { renderHistory(); renderThread(); renderStatus(); }
+
+/* ============================================================
+   Sending + model calls
+   ============================================================ */
+function buildSystem(rules, findings, review) {
+  let sys = (settings.prompt || DEFAULT_PROMPT) + (review ? REVIEW_SUFFIX : "");
+  sys += ruleContext(rules);
+  if (findings && findings.length)
+    sys += "\n\nQuick rule checks found:\n" + findings.map(f => `- line ${f.ln} [${f.rule}] ${f.msg}`).join("\n");
+  return sys;
+}
+
+function apiMessages(c, sys) {
+  const msgs = [{ role: "system", content: sys }];
+  c.messages.forEach(m => {
+    if (m.streaming) return;
+    let content = m.content;
+    if (m.role === "user" && m.files && m.files.length)
+      content += "\n\n" + m.files.map(f => `File ${f.name}:\n\`\`\`lean\n${f.content}\n\`\`\``).join("\n\n");
+    if (m.role === "user" && m.compiler) content += "\n\n" + compilerText(m.compiler);
+    msgs.push({ role: m.role, content });
+  });
+  return msgs;
+}
+
+async function send() {
+  const text = $("input").value.trim();
+  if ((!text && !pending.length) || controller) return;
+  let c = current();
+  if (!c) {
+    c = { id: uid(), title: titleFrom(text || pending[0].name), messages: [], created: Date.now() };
+    chats.unshift(c); currentId = c.id;
+  }
+  c.messages.push({ role: "user", content: text || "(see attached file)", files: pending.slice() });
+  pending = []; renderPending();
+  $("input").value = ""; autosize();
+  await respond(c);
+}
+
+async function regenerate() {
+  const c = current(); if (!c || controller) return;
+  if (c.messages[c.messages.length - 1].role === "assistant") c.messages.pop();
+  await respond(c);
+}
+
+async function respond(c) {
+  const last = [...c.messages].reverse().find(m => m.role === "user");
+  const code = extractLean(last.content, last.files || []);
+  const findings = code ? runChecks(code) : null;
+  const rules = retrieveRules(last.content + "\n" + code, findings || []);
+  const reply = { role: "assistant", content: "", streaming: true, findings, rules: rules.map(r => r.id), review: !!last.review, compiler: last.compiler || null };
+  c.messages.push(reply);
+  save(); renderAll(); setBusy(true);
+
+  controller = new AbortController();
+  updateReviewBtn();
+  const onToken = t => { reply.content += t; patchLast(c); };
+  try {
+    if (settings.url) await callModel(apiMessages(c, buildSystem(rules, findings, reply.review)), onToken, controller.signal);
+    else await demoStream(demoReply(last, findings, rules), onToken, controller.signal);
+  } catch (e) {
+    if (e.name !== "AbortError") reply.error = e.message || String(e);
+  }
+  reply.streaming = false;
+  if (!reply.content && !reply.error) reply.content = "_(stopped)_";
+  controller = null; setBusy(false); updateReviewBtn(); save(); renderThread();
+  scheduleAuto();
+}
+
+function patchLast(c) {
+  const nodes = $("threadInner").querySelectorAll(".msg.assistant .md");
+  const md = nodes[nodes.length - 1]; if (!md) return;
+  const r = renderMarkdown(c.messages[c.messages.length - 1].content);
+  md.innerHTML = r.html; md._blocks = r.blocks;
+  const t = $("thread");
+  if (t.scrollHeight - t.scrollTop - t.clientHeight < 160) t.scrollTop = t.scrollHeight;
+}
+
+async function callModel(messages, onToken, signal) {
+  const url = settings.url.replace(/\/+$/, "") + "/chat/completions";
+  const headers = { "Content-Type": "application/json" };
+  if (settings.key) headers.Authorization = "Bearer " + settings.key;
+  const res = await fetch(url, {
+    method: "POST", headers, signal,
+    body: JSON.stringify({ model: settings.model || undefined, messages, stream: true, temperature: Number(settings.temp) || 0.2 })
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const ctype = res.headers.get("content-type") || "";
+  if (!res.body || ctype.includes("application/json")) {
+    const j = await res.json();
+    onToken(j.choices?.[0]?.message?.content || ""); return;
+  }
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  let buf = "";
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    const lines = buf.split("\n"); buf = lines.pop();
+    for (const line of lines) {
+      const s = line.trim();
+      if (!s.startsWith("data:")) continue;
+      const data = s.slice(5).trim();
+      if (data === "[DONE]") return;
+      try { const j = JSON.parse(data); const t = j.choices?.[0]?.delta?.content; if (t) onToken(t); } catch {}
+    }
+  }
+}
+
+/* Demo mode: canned mentor replies so the UI works with no model. */
+function explainLeanError(text) {
+  const t = text.toLowerCase();
+  if (t.includes("unknown identifier") || t.includes("unknown constant")) return "Lean doesn't know this name. Check the spelling and the namespace, or whether an import is missing; `#check` the name or search Loogle.";
+  if (t.includes("unknown namespace")) return "That namespace doesn't exist in the current imports. Check the import list.";
+  if (t.includes("type mismatch")) return "A term has a different type than Lean expected. Compare the two types Lean prints; often an argument is missing or in the wrong order.";
+  if (t.includes("unsolved goals")) return "The proof stops before every goal is closed. Open the Goals tab to see what is still left to prove.";
+  if (t.includes("unexpected token") || t.includes("expected")) return "This is a syntax problem: Lean couldn't parse the line. Look at the exact column for a missing `:=`, bracket or keyword.";
+  if (t.includes("failed to synthesize")) return "Lean couldn't find a typeclass instance. Check that the type has the structure you are assuming (for example a `Preorder` instance).";
+  if (t.includes("unknown module") || t.includes("unknown package") || t.includes("object file")) return "An import can't be found. Check the module path and that the project builds with `lake build`.";
+  return "Read Lean's message closely; the first error is usually the real one and later errors follow from it.";
+}
+
+function demoReply(last, findings, rules) {
+  const t = last.content.toLowerCase();
+  const cmp = last.compiler;
+  if (last.review) {
+    let r = "";
+    if (!cmp || cmp.offline) r += "_The Lean server isn't connected, so this review uses the rule checks only._\n\n";
+    else if (cmp.errors) {
+      const first = cmp.messages.find(m => m.severity === "error");
+      r += `**Lean reports ${plural(cmp.errors, "error")}.** Start with the first one, on line ${first.line}:\n\n> ${first.text.split("\n")[0]}\n\n${explainLeanError(first.text)}\n\n`;
+    } else r += `**Lean accepts the file**${cmp.sorries ? `, with ${cmp.sorries} \`sorry\` still open (see the Goals tab)` : ""}.\n\n`;
+    if (findings && findings.length) {
+      r += `**Mathlib style:** the rule checks found ${plural(findings.length, "issue")}. In order of impact:\n\n`;
+      const order = ["GAP-02", "RULE-01.2", "RULE-01.1", "GAP-01", "RULE-12.1", "RULE-17.1"];
+      const seen = new Set();
+      [...findings].sort((a, b) => order.indexOf(a.rule) - order.indexOf(b.rule)).forEach(f => {
+        if (seen.has(f.rule + f.msg)) return; seen.add(f.rule + f.msg);
+        r += `- Line ${f.ln}: ${f.msg} See ${f.rule}.\n`;
+      });
+      r += "\nFix the reuse issue (GAP-02) first: replacing a custom structure changes every definition after it.\n\n";
+    } else r += "**Mathlib style:** the quick rule checks found nothing. Run `#lint` and check that every definition has a docstring.\n\n";
+    r += "**Your turn:** make one change, and Lean will re-check it as you type. Press Review again when you want me to look.";
+    return r;
+  }
+  if (/arrow|skeleton|plan|outline/.test(t)) {
+    return `Good target. Here's a skeleton to aim for. You'll write each piece and I'll review as you go.\n\n### Definitions\n1. **Preferences.** Each voter ranks the same candidates differently, so preferences must be values, not typeclass instances. Check what Mathlib offers for total preorders on a relation before defining your own.\n2. **Profile.** A function from voters to preferences. Voters should be a \`Fintype\`, since the pivotal-voter argument needs finiteness.\n3. **Social welfare function.** A map from profiles to a social preference.\n4. **The axioms as predicates.** Unanimity, IIA, dictatorship: \`Prop\`-valued definitions, so UpperCamelCase (RULE-01.2), acronyms grouped (RULE-01.6).\n\n### Lemma order (Yu's one-shot proof)\n1. Construct concrete profiles\n2. The swap lemma\n3. Existence of a pivotal voter\n4. The pivotal voter dictates every pair\n5. The main theorem, in snake_case\n\n**Question for you:** state "at least 3 alternatives" as a hypothesis (\`3 ≤ Fintype.card α\`) or bake it into the type? That choice affects every statement after it.`;
+  }
+  if (/rule-01|naming|snake|camel|name/.test(t)) {
+    return `RULE-01 comes down to one question: **what kind of thing is this?**\n\n- A **proof** (a term of a \`Prop\`) → \`snake_case\`, like \`neZero_iff\` (RULE-01.1).\n- A **type, structure, class, or \`Prop\` itself** → \`UpperCamelCase\`, like \`OneHom\` (RULE-01.2).\n- A **function** → named after what it returns (RULE-01.3).\n- **Anything else** (data) → \`lowerCamelCase\`, like \`toFun\` (RULE-01.4).\n\nFor IIA: the predicate is a \`Prop\`-valued definition, so UpperCamelCase with the acronym grouped (RULE-01.6). A theorem about it writes it in lowerCamelCase inside a snake_case name (RULE-01.5), e.g. \`iia_of_…\`.\n\nTry naming your unanimity predicate and the main theorem in the editor, and press Review.`;
+  }
+  if (/preorder|order|exist|mathlib instead|replace/.test(t)) {
+    return `Mathlib covers most of this, so start by searching before defining anything.\n\n- **Total preorder:** \`Preorder\` gives \`≤\` and \`<\`; totality is a separate property. For social choice, preferences must be values (one per voter), so check Mathlib's relation-level classes for preorders and totality.\n- **Strict preference:** Mathlib's \`<\` from \`Preorder\`; \`lt_iff_le_not_ge\` connects it to the definition you wrote by hand.\n\n**How to verify a name exists:**\n1. \`#check lt_iff_le_not_ge\` in the editor; Lean answers in the Messages tab\n2. \`exact?\` inside a goal to search for a matching lemma\n3. Loogle or LeanSearch to search by type signature\n\nI'm a demo response, so check names with \`#check\` before trusting them. See GAP-02.`;
+  }
+  return `I'm running in **demo mode**, so this is a canned reply. Connect your model in settings (bottom-left) for real answers.\n\nTo try the page without a model:\n- Edit the file in the Lean editor; Lean (if the server is running) and the rule checks update as you type.\n- Press **Review** to have the mentor look over the file and Lean's messages.\n- Ask about **naming**, **planning Arrow's theorem**, or **replacing custom orders**.`;
+}
+
+function demoStream(text, onToken, signal) {
+  return new Promise((resolve, reject) => {
+    let i = 0;
+    const tick = () => {
+      if (signal.aborted) return reject(Object.assign(new Error("aborted"), { name: "AbortError" }));
+      if (i >= text.length) return resolve();
+      const n = 2 + Math.floor(Math.random() * 5);
+      onToken(text.slice(i, i + n)); i += n;
+      setTimeout(tick, 12);
+    };
+    setTimeout(tick, 300);
+  });
+}
+
+/* ============================================================
+   UI wiring
+   ============================================================ */
+function titleFrom(s) {
+  const first = s.replace(/```[\s\S]*?```/g, "").replace(/\s+/g, " ").trim() || s.trim();
+  return first.length > 42 ? first.slice(0, 40) + "…" : first || "Untitled";
+}
+function autosize() { const t = $("input"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 240) + "px"; }
+function updateSend() { if (!controller) $("sendBtn").disabled = !$("input").value.trim() && !pending.length; }
+function setBusy(b) {
+  const s = $("sendBtn");
+  s.classList.toggle("stop", b);
+  s.disabled = false;
+  s.title = b ? "Stop" : "Send";
+  s.innerHTML = b
+    ? '<svg width="14" height="14" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg>'
+    : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  if (!b) updateSend();
+}
+function setLeanOpen(open) {
+  $("app").classList.toggle("lean-open", open);
+  $("toggleLean").classList.toggle("on", open);
+  store.set("leanOpen", open);
+  if (open) requestAnimationFrame(renderEditor);
+}
+
+$("input").addEventListener("input", () => { autosize(); updateSend(); });
+$("input").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
+});
+$("sendBtn").onclick = () => controller ? controller.abort() : send();
+$("newChat").onclick = () => { currentId = null; renderAll(); $("input").focus(); };
+$("toggleSide").onclick = () => {
+  if (window.innerWidth <= 760) $("app").classList.toggle("mobile-side");
+  else $("app").classList.toggle("side-collapsed");
+};
+$("toggleLean").onclick = () => setLeanOpen(!$("app").classList.contains("lean-open"));
+$("backToChat").onclick = () => setLeanOpen(false);
+$("openRules").onclick = () => { $("drawer").classList.add("open"); renderRules(); };
+$("closeRules").onclick = () => $("drawer").classList.remove("open");
+$("reviewBtn").onclick = () => reviewCurrent(false);
+$("autoReview").onchange = e => { store.set("autoReview", e.target.checked); lastAutoAt = 0; scheduleAuto(); };
+$("tabMsgs").onclick = () => { leanTab = "msgs"; renderLeanList(); };
+$("tabGoals").onclick = () => { leanTab = "goals"; renderLeanList(); };
+$("leanPlayground").onclick = openPlayground;
+$("leanOpenFile").onclick = () => $("leanFile").click();
+$("leanFile").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (f) setCode(await f.text());
+};
+$("leanDownload").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([getCode()], { type: "text/plain" }));
+  a.download = "Main.lean"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+window.addEventListener("resize", () => requestAnimationFrame(syncScroll));
+
+$("attachBtn").onclick = () => $("fileInput").click();
+$("fileInput").onchange = async e => {
+  for (const f of e.target.files) {
+    if (f.size > 400000) { alert(`${f.name} is over 400 KB; attach a smaller file.`); continue; }
+    pending.push({ name: f.name, content: await f.text() });
+  }
+  e.target.value = ""; renderPending(); updateSend();
+};
+
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("drawer").classList.remove("open"); });
+document.addEventListener("click", e => {
+  const ref = e.target.closest(".rule-ref");
+  if (ref) { $("drawer").classList.add("open"); renderRules(ref.dataset.rule); return; }
+  const cp = e.target.closest("[data-copy]");
+  if (cp) {
+    const md = cp.closest(".md");
+    const b = md && md._blocks && md._blocks[+cp.dataset.copy];
+    if (b && navigator.clipboard) navigator.clipboard.writeText(b.code);
+    cp.textContent = "Copied"; setTimeout(() => cp.textContent = "Copy", 1200);
+  }
+});
+
+/* Settings */
+function openSettings() {
+  $("sUrl").value = settings.url; $("sModel").value = settings.model; $("sKey").value = settings.key;
+  $("sTemp").value = settings.temp; $("sPrompt").value = settings.prompt; $("sLean").value = settings.leanUrl;
+  $("testOut").textContent = ""; $("testLeanOut").textContent = "";
+  $("settings").showModal();
+}
+$("openSettings").onclick = openSettings;
+$("modelPill").onclick = openSettings;
+$("cancelSettings").onclick = () => $("settings").close();
+$("resetPrompt").onclick = () => { $("sPrompt").value = DEFAULT_PROMPT; };
+$("settingsForm").onsubmit = () => {
+  const leanChanged = $("sLean").value.trim() !== settings.leanUrl;
+  settings = { url: $("sUrl").value.trim(), model: $("sModel").value.trim(), key: $("sKey").value.trim(),
+               temp: parseFloat($("sTemp").value) || 0.2, prompt: $("sPrompt").value.trim() || DEFAULT_PROMPT,
+               leanUrl: $("sLean").value.trim() };
+  store.set("settings", settings); renderStatus();
+  if (leanChanged) { rulesFromServer = false; runCheck(); }
+};
+$("testConn").onclick = async () => {
+  const url = $("sUrl").value.trim().replace(/\/+$/, "");
+  if (!url) { $("testOut").textContent = "Enter a URL first."; return; }
+  $("testOut").textContent = "Testing…";
+  try {
+    const headers = $("sKey").value.trim() ? { Authorization: "Bearer " + $("sKey").value.trim() } : {};
+    const r = await fetch(url + "/models", { headers });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json();
+    const ids = (j.data || []).map(m => m.id);
+    $("testOut").textContent = ids.length ? "OK · " + ids.slice(0, 3).join(", ") : "OK";
+    if (ids.length && !$("sModel").value) $("sModel").value = ids[0];
+  } catch (e) {
+    $("testOut").textContent = "Failed: " + e.message + " (check CORS)";
+  }
+};
+$("testLean").onclick = async () => {
+  const url = $("sLean").value.trim().replace(/\/+$/, "");
+  if (!url) { $("testLeanOut").textContent = "Enter a URL first."; return; }
+  $("testLeanOut").textContent = "Testing…";
+  try {
+    const r = await fetch(url + "/health");
+    const j = await r.json();
+    $("testLeanOut").textContent = j.error ? "Server error: " + j.error
+      : `OK · ${j.ready ? "Lean ready" : "Lean starting"} · ${j.rules} rule cards`;
+  } catch (e) {
+    $("testLeanOut").textContent = "Not reachable. Is lean_server.py running?";
+  }
+};
+
+/* Start */
+$("autoReview").checked = !!store.get("autoReview", false);
+setLeanOpen(store.get("leanOpen", window.innerWidth > 1100));
+codeEl.value = store.get("leanCode", EXAMPLE_CODE);
+renderAll();
+renderRuleMeta();
+updateReviewBtn();
+onCodeChange(true);
+</script>
+</body>
+</html>
