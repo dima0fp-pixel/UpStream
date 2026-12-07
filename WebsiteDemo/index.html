@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UpStream — Mathlib mentor</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20rx%3D%2258%22%20fill%3D%22%234F46E5%22/%3E%3Cg%20transform%3D%22translate%2833.3%2033.3%29%20scale%280.74%29%22%20color%3D%22%23fff%22%3E%3Cg%20transform%3D%22translate%28-12%209%29%22%3E%3Cpath%20d%3D%22M76%2072V146a52%2052%200%200%200%20104%200V96%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%2238%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M180%2026%20222%2090H138Z%22%20fill%3D%22currentColor%22%20stroke%3D%22currentColor%22%20stroke-width%3D%2210%22%20stroke-linejoin%3D%22round%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #eef1f6;
@@ -56,7 +57,8 @@
   /* Sidebar */
   .sidebar { background: var(--side); color: var(--side-ink); display: flex; flex-direction: column; min-width: 0; overflow: hidden; position: relative; }
   .brand { display: flex; align-items: center; gap: 10px; padding: 18px 16px 14px; border-bottom: 1px solid var(--side-line); }
-  .logo { width: 30px; height: 30px; border-radius: 6px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; display: grid; place-items: center; font: 700 17px var(--mono); flex: none; }
+  .logo { width: 30px; height: 30px; border-radius: 7px; background: #4F46E5; color: #fff; display: grid; place-items: center; flex: none; }
+  .logo svg { width: 74%; height: 74%; display: block; }
   .brand-name { font: 650 15px var(--sans); letter-spacing: -.01em; white-space: nowrap; }
   .brand-name small { display: block; font: 500 10.5px var(--mono); color: var(--side-muted); letter-spacing: .06em; text-transform: uppercase; margin-top: 1px; }
   .new-chat { margin: 14px 12px 8px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 12px; border-radius: 6px; border: 1px solid var(--side-line); background: var(--side-2); color: var(--side-ink); font-weight: 550; font-size: 13.5px; }
@@ -90,7 +92,7 @@
   .thread-inner { max-width: 760px; margin: 0 auto; padding: 24px 28px 40px; }
 
   .empty { max-width: 720px; margin: 8vh auto 0; padding: 0 24px; }
-  .empty .logo { width: 44px; height: 44px; font-size: 24px; border-radius: 8px; margin: 0 0 18px; }
+  .empty .logo { width: 48px; height: 48px; border-radius: 11px; margin: 0 0 18px; }
   .empty .kicker { font: 600 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
   .empty h1 { font: 750 30px/1.15 var(--sans); letter-spacing: -.025em; margin: 0 0 10px; }
   .empty p { color: var(--muted); margin: 0 0 26px; max-width: 560px; font-size: 15px; }
@@ -109,7 +111,7 @@
   .msg.user .files { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; margin-bottom: 6px; }
   .msg.assistant { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
   .msg.assistant > .who { display: flex; align-items: center; gap: 8px; padding: 12px 18px 0; font: 600 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
-  .msg.assistant > .who .logo { width: 18px; height: 18px; font-size: 11px; border-radius: 4px; }
+  .msg.assistant > .who .logo { width: 18px; height: 18px; border-radius: 4px; }
   .msg.assistant > .body { padding: 8px 18px 10px; }
   .md { min-width: 0; font-size: 15px; }
   .md > :first-child { margin-top: 0; }
@@ -319,7 +321,7 @@
 <div class="app lean-open" id="app">
   <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <div class="logo">⊢</div>
+      <div class="logo"><svg viewBox="0 0 256 256" aria-hidden="true"><g transform="translate(-12 9)"><path d="M76 72V146a52 52 0 0 0 104 0V96" fill="none" stroke="currentColor" stroke-width="38" stroke-linecap="round"/><path d="M180 26 222 90H138Z" fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round"/></g></svg></div>
       <div class="brand-name"><span class="app-name">UpStream</span><small>Mathlib 4 mentor</small></div>
     </div>
     <button class="new-chat" id="newChat">
@@ -475,6 +477,7 @@
 
 <script>
 /* ===== Rename the project here (one place). ===== */
+const LOGO_MARK = '<svg viewBox="0 0 256 256" aria-hidden="true"><g transform="translate(-12 9)"><path d="M76 72V146a52 52 0 0 0 104 0V96" fill="none" stroke="currentColor" stroke-width="38" stroke-linecap="round"/><path d="M180 26 222 90H138Z" fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round"/></g></svg>';
 const APP_NAME = "UpStream";
 const STORE_PREFIX = "mathlib-mentor:";
 document.querySelectorAll(".app-name").forEach(n => n.textContent = APP_NAME);
@@ -1108,7 +1111,7 @@ function messageNode(msg, idx) {
     return wrap;
   }
   const wrap = el("div", "msg assistant");
-  wrap.appendChild(el("div", "who", `<span class="logo">⊢</span>${esc(APP_NAME)} · ${msg.review ? "review" : "mentor"}`));
+  wrap.appendChild(el("div", "who", `<span class="logo">${LOGO_MARK}</span>${esc(APP_NAME)} · ${msg.review ? "review" : "mentor"}`));
   const body = el("div", "body");
   if (msg.compiler && !msg.compiler.offline) body.appendChild(compilerCard(msg.compiler));
   if (msg.findings) body.appendChild(lintCard(msg.findings));
@@ -1151,7 +1154,7 @@ function renderThread() {
 
 function emptyState() {
   const d = el("div", "empty");
-  d.innerHTML = `<div class="logo">⊢</div>
+  d.innerHTML = `<div class="logo">${LOGO_MARK}</div>
     <div class="kicker">Lean 4 · Mathlib reformalization</div>
     <h1>Bring a proof up to Mathlib</h1>
     <p>Write in the Lean editor on the right; Lean checks it as you type. Press <b>Review</b> (or Ctrl+Enter) and ${esc(APP_NAME)} looks over the file and Lean's messages. You write the code.</p>`;
