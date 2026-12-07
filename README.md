@@ -31,6 +31,6 @@ arrowUP/
 ├── projectDocs/          # The documentation for the project.
   ├── GAP_AUDIT # A concrete demonstration of why external Lean formalizations are often
 not Mathlib compliant. Uses an external formalization of Arrow's Impossibility theorem as an example.
-  └── UpstreamStructure # shows a thorough diagram of the entire technical structure of the proposed project
+  └── UpStreamStructure # shows a thorough diagram of the entire technical structure of the proposed project
 ├── .gitignore     # Excludes .lake/, __pycache__/, and .env secrets
 └── README.md
