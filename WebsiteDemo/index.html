@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UpStream — Mathlib mentor</title>
+<script>try { var t = JSON.parse(localStorage.getItem("mathlib-mentor:theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20256%20256%22%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20rx%3D%2258%22%20fill%3D%22%234F46E5%22/%3E%3Cg%20transform%3D%22translate%2833.3%2033.3%29%20scale%280.74%29%22%20color%3D%22%23fff%22%3E%3Cg%20transform%3D%22translate%28-12%209%29%22%3E%3Cpath%20d%3D%22M76%2072V146a52%2052%200%200%200%20104%200V96%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%2238%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M180%2026%20222%2090H138Z%22%20fill%3D%22currentColor%22%20stroke%3D%22currentColor%22%20stroke-width%3D%2210%22%20stroke-linejoin%3D%22round%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root {
@@ -34,8 +35,21 @@
     --sidew: 216px;
     --leanw: 0px;
   }
+  :root { color-scheme: light; }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+      --bg: #0a0f1c; --grid: rgba(120, 140, 200, .05); --panel: #111829; --panel-2: #0d1322;
+      --ink: #e6eaf3; --muted: #9aa5ba; --faint: #6c778d; --line: #222c44;
+      --accent: #7c74ff; --accent-2: #958fff; --accent-ink: #0b0d1f; --accent-soft: #23234a;
+      --hl: #f5b14c; --hl-soft: #33270f; --user: #1c2142;
+      --warn: #f5b14c; --warn-soft: #33270f; --bad: #ff8a80; --bad-soft: #3a1b1b; --good: #4ade80;
+      --code-bg: #070b15; --code-line: #1a2236;
+      --side: #070b15; --side-2: #10172a; --side-line: #161e33;
+      --shadow: 0 1px 0 rgba(0,0,0,.3), 0 10px 30px -12px rgba(0,0,0,.6);
+  }
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme]) {
+      color-scheme: dark;
       --bg: #0a0f1c; --grid: rgba(120, 140, 200, .05); --panel: #111829; --panel-2: #0d1322;
       --ink: #e6eaf3; --muted: #9aa5ba; --faint: #6c778d; --line: #222c44;
       --accent: #7c74ff; --accent-2: #958fff; --accent-ink: #0b0d1f; --accent-soft: #23234a;
@@ -59,6 +73,7 @@
   .brand { display: flex; align-items: center; gap: 10px; padding: 18px 16px 14px; border-bottom: 1px solid var(--side-line); }
   .logo { width: 30px; height: 30px; border-radius: 7px; background: #4F46E5; color: #fff; display: grid; place-items: center; flex: none; }
   .logo svg { width: 74%; height: 74%; display: block; }
+  .u-glyph { display: inline-block; height: 0.9em; width: auto; vertical-align: -0.04em; margin-right: 0.02em; color: #8B85FF; overflow: visible; }
   .brand-name { font: 650 15px var(--sans); letter-spacing: -.01em; white-space: nowrap; }
   .brand-name small { display: block; font: 500 10.5px var(--mono); color: var(--side-muted); letter-spacing: .06em; text-transform: uppercase; margin-top: 1px; }
   .new-chat { margin: 14px 12px 8px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 12px; border-radius: 6px; border: 1px solid var(--side-line); background: var(--side-2); color: var(--side-ink); font-weight: 550; font-size: 13.5px; }
@@ -74,6 +89,13 @@
   .side-foot { border-top: 1px solid var(--side-line); padding: 10px; display: grid; gap: 2px; }
   .side-btn { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 0; background: none; border-radius: 6px; font-size: 13px; text-align: left; color: var(--side-ink); }
   .side-btn:hover { background: var(--side-2); }
+  .theme-row { justify-content: space-between; }
+  .theme-row .tl { display: inline-flex; align-items: center; gap: 10px; }
+  .theme-row .track { width: 28px; height: 16px; border-radius: 8px; background: var(--side-line); position: relative; flex: none; transition: background .15s; }
+  .theme-row .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .theme-row[aria-checked="true"] .track { background: var(--accent); }
+  .theme-row[aria-checked="true"] .track::after { transform: translateX(12px); }
+  .theme-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .status-dot { width: 8px; height: 8px; border-radius: 2px; background: var(--hl); flex: none; box-shadow: 0 0 0 3px rgba(245,177,76,.18); }
   .status-dot.live { background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.2); }
 
@@ -331,6 +353,13 @@
     <div class="side-label">Sessions</div>
     <nav class="history" id="history"></nav>
     <div class="side-foot">
+      <button class="side-btn theme-row" id="themeToggle" role="switch" aria-checked="false" title="Switch between light and dark mode">
+        <span class="tl">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          Dark mode
+        </span>
+        <span class="track" aria-hidden="true"></span>
+      </button>
       <button class="side-btn" id="openRules">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
         Rule cards <span id="ruleCount" style="color:var(--side-muted);font-size:12px"></span>
@@ -480,7 +509,14 @@
 const LOGO_MARK = '<svg viewBox="0 0 256 256" aria-hidden="true"><g transform="translate(-12 9)"><path d="M76 72V146a52 52 0 0 0 104 0V96" fill="none" stroke="currentColor" stroke-width="38" stroke-linecap="round"/><path d="M180 26 222 90H138Z" fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round"/></g></svg>';
 const APP_NAME = "UpStream";
 const STORE_PREFIX = "mathlib-mentor:";
-document.querySelectorAll(".app-name").forEach(n => n.textContent = APP_NAME);
+const U_GLYPH = '<svg class="u-glyph" viewBox="58 20 171 194" aria-hidden="true"><path d="M76 72V146a52 52 0 0 0 104 0V96" fill="none" stroke="currentColor" stroke-width="32" stroke-linecap="round"/><path d="M180 28 220 88H140Z" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/></svg>';
+document.querySelectorAll(".app-name").forEach(n => {
+  if (/^U/.test(APP_NAME)) {
+    n.innerHTML = U_GLYPH + APP_NAME.slice(1);
+    n.setAttribute("aria-label", APP_NAME);
+    n.setAttribute("role", "img");
+  } else n.textContent = APP_NAME;
+});
 document.title = APP_NAME + " — Mathlib mentor";
 
 /* ============================================================
@@ -1594,6 +1630,25 @@ $("testLean").onclick = async () => {
     $("testLeanOut").textContent = "Not reachable. Is lean_server.py running?";
   }
 };
+
+/* Theme: starts from the system setting; the switch's choice is remembered */
+const darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+const isDark = () => {
+  const t = document.documentElement.dataset.theme;
+  return t ? t === "dark" : !!(darkQuery && darkQuery.matches);
+};
+function syncThemeSwitch() { $("themeToggle").setAttribute("aria-checked", String(isDark())); }
+$("themeToggle").onclick = () => {
+  const next = isDark() ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  store.set("theme", next);
+  syncThemeSwitch();
+};
+if (darkQuery) {
+  const onSystemChange = () => syncThemeSwitch();
+  darkQuery.addEventListener ? darkQuery.addEventListener("change", onSystemChange) : darkQuery.addListener(onSystemChange);
+}
+syncThemeSwitch();
 
 /* Start */
 $("autoReview").checked = !!store.get("autoReview", false);
