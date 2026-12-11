@@ -1,4 +1,4 @@
-# ArrowUp
+# UpStream 
 
 A mentor tool aimed at guiding authors in reformalizing external Lean 4 proofs into Mathlib 4 contributions.
 
@@ -14,16 +14,16 @@ We decided that the problem isn't in the inherent use of AI, but rather that:
 To solve the wider issue, we have decided to fine-tune a mentor model specifically on Mathlib's declared submission rules, and create a tool in which this model is not allowed to generate formalisation code, but rather guides a user in doing so- both in the wider logcial structure and the particular formatting of the proof. 
 
 ## The full system architecture bible (includes formalization-building timeline)
-![ArrowUp structure] ([https://link.excalidraw.com/l/8xOeyiQYedj/2bwCMv6L0Za](https://link.excalidraw.com/readonly/0GMSYxBgTXGaoBNSszEZ?darkMode=true))
+![UpStream structure] ([https://link.excalidraw.com/l/8xOeyiQYedj/2bwCMv6L0Za](https://link.excalidraw.com/readonly/0GMSYxBgTXGaoBNSszEZ?darkMode=true))
 
-Ultimaely, ArrowUp splits responsibilities across three functional bodies:
+Ultimaely, UpStream splits responsibilities across three functional bodies:
 - **The Core (Deterministic Layer):** Python orchestrator + Lean 4 Kernel (`#lint`) Handles preprocessing, RAG retrieval over Mathlib4 rules, spec-locking, and compilation gates and data storage/management.
 - **The Assistant (LLM):** A main mentor model that explains the underlying mathematics and the desired logical proof structure to the user. A smaller helper model acts more implicitly, running further checks on the output proofs. Both are trained on existing Mathlib code, and refer back to both the proof libraryitself and its proof-writing rules, contained in the tools RAG database.
 - **The User:** Writes the formalisation under the model's guidance. Must posses a good understanding of the underlying mathematics an at least moderate Lean 4 coding skills, especially seeing that they must write all the formal declarations that form the skeleton of the proof with minimal guidance.
 
 ## Repository Layout
 ```text
-arrowUP/
+UpStream/
 ├── modelRules/         # Our custom database of .md files containing official Mathlib rules and common external formalization GAPs with Mathlib for the model to refer to.
   ├── 29 RULEcards
   └── 7 GAPs 
